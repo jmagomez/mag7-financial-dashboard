@@ -187,6 +187,14 @@
    "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 298, "CRWV": 1155},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 80.0, "cdsMaxAgeDays": 119, "cdsStale": 3},
    "note": "Fechamento de 25/11 (quarta; 26/11 é feriado de Ação de Graças, sem pregão). Preços conferem entre a Fox Business (cotação e variação sobre o fechamento anterior) e a barra da Motley Fool: AAPL 355,58 (+0,43%), MSFT 489,93 (-1,25%), NVDA 149,30 (-3,91%), GOOGL 273,10 (-2,13%; GOOG na Fool 270,98), AMZN 244,43 (-3,12%), META 609,89 (+3,40%) e TSLA 380,14 (-1,18%). Índices: S&P 500 7.182,78 (-0,3%), Nasdaq 23.585,80 (-0,6%), Dow 50.182,95 (+0,3%). CDS sem cotação nova verificável."
+  },
+  {
+   "date": "2026-11-27",
+   "prices": {"AAPL": 358.54, "MSFT": 492.85, "NVDA": 150.49, "GOOGL": 274.96, "AMZN": 254.12, "META": 628.96, "TSLA": 400.0},
+   "marketCapB": {"AAPL": 5210, "MSFT": 3660, "NVDA": 3627, "GOOGL": 3380, "AMZN": 2748, "META": 1608, "TSLA": 1581},
+   "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 298, "CRWV": 1155},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 82.0, "cdsMaxAgeDays": 121, "cdsStale": 4},
+   "note": "Fechamento de 27/11 (sexta; sessão encurtada, encerrada às 13h em Nova York; 26/11 foi feriado de Ação de Graças, então a base de variação é 25/11). Variações do dia: AAPL +0,83%, MSFT +0,60%, NVDA +0,80%, GOOGL +0,68%, AMZN +3,96%, META +3,13% e TSLA +5,22%. AAPL 358,54, MSFT 492,85 e GOOGL 274,96 vêm da Fox Business (fechamento anterior + variação), com a variação % conferida em CappNotes/Current Logic; AMZN, META e TSLA (Current Logic) e NVDA (StockTitan, Glass Desk) conferem com o fechamento de 25/11 mais a variação. Índices (CappNotes): S&P 500 7.297,49 (+1,60%), Nasdaq Composite 24.129,50 (+2,31%). CDS sem cotação nova verificável."
   }
  ]
 }
