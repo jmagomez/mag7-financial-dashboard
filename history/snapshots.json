@@ -195,6 +195,14 @@
    "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 298, "CRWV": 1155},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 82.0, "cdsMaxAgeDays": 121, "cdsStale": 4},
    "note": "Fechamento de 27/11 (sexta; sessão encurtada, encerrada às 13h em Nova York; 26/11 foi feriado de Ação de Graças, então a base de variação é 25/11). Variações do dia: AAPL +0,83%, MSFT +0,60%, NVDA +0,80%, GOOGL +0,68%, AMZN +3,96%, META +3,13% e TSLA +5,22%. AAPL 358,54, MSFT 492,85 e GOOGL 274,96 vêm da Fox Business (fechamento anterior + variação), com a variação % conferida em CappNotes/Current Logic; AMZN, META e TSLA (Current Logic) e NVDA (StockTitan, Glass Desk) conferem com o fechamento de 25/11 mais a variação. Índices (CappNotes): S&P 500 7.297,49 (+1,60%), Nasdaq Composite 24.129,50 (+2,31%). CDS sem cotação nova verificável."
+  },
+  {
+   "date": "2026-12-02",
+   "prices": {"AAPL": 350.95, "MSFT": 476.54, "NVDA": 151.72, "GOOGL": 291.63, "AMZN": 262.47, "META": 646.3, "TSLA": 424.59},
+   "marketCapB": {"AAPL": 5100, "MSFT": 3539, "NVDA": 3656, "GOOGL": 3585, "AMZN": 2838, "META": 1652, "TSLA": 1678},
+   "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 328, "CRWV": 1233},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 87.0, "cdsMaxAgeDays": 126, "cdsStale": 4},
+   "note": "Fechamento de 02/12 (quarta). AAPL 350,95 (-0,07%), MSFT 476,54 (+0,23%), NVDA 151,72 (-3,0%), AMZN 262,47 (0,0%), META 646,30 (-0,26%) e TSLA 424,59 (+0,03%) vêm da barra de cotações da Motley Fool (sem selo de horário; fonte única de valor), com as variações % conferidas no KuCoin (Tesla também no título do HeyGoTrade; NVDA -3,16% no StockTitan e -2,92% no Gate); GOOGL 291,63 (-2,78%) vem do Vista P Global e a variação confere com o KuCoin (a Fool lista GOOG a 288,49). Índices: S&P 500 7.401,26 (-0,04%), Nasdaq Composite 24.689,01 (-0,45%), Dow 51.257,32 (+0,63%). Sem snapshot de 30/11 e 01/12: a variação do painel (vs. 27/11) cobre três pregões. CDS 5a: Oracle ~328 e CoreWeave ~1.233 de 20/11 (Bloomberg via AI Weekly; segunda mão); demais sem cotação nova verificável."
   }
  ]
 }
