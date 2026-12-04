@@ -105,6 +105,26 @@ npm run lighthouse                # desempenho e acessibilidade >= 95
 `validate.py` mais o dry-run do e-mail. Rodar `python src/validate.py` antes de
 abrir PR evita a ida e volta.
 
+## Workflows
+
+| arquivo | o que faz | quando roda | escreve no repo |
+|---|---|---|---|
+| `ci.yml` | ruff, `validate.py`, `pytest`, dry-run do e-mail, web e e2e | push, pull request, manual | não (`contents: read`) |
+| `validate.yml` | `validate.py` e dry-run do e-mail | push, pull request, manual | sem bloco `permissions`: herda o padrão |
+| `enviar-dashboard.yml` | envia o e-mail e grava a trava do dia | push em `data.json`; manual | **sim** (`history/email_log.json`) |
+| `pages.yml` | publica o painel | push em `web/`, `data.json`, `fundamentals.json`; manual | não (publica no Pages) |
+| `sincronizar-convencoes.yml` | traz o `CONVENCOES-COMUNS.md` canônico | `17 8 * * 1`; manual | **sim** (via PR) |
+
+Nenhum cron: a rotina diária e a mensal são tarefas agendadas do agente, não
+do GitHub. O que o Actions faz é reagir ao push.
+
+O gatilho do e-mail é o push em `data.json`, e só ele. É por isso que a ordem
+dos commits importa (ver "E-mail: exatamente um por dia") e que mudanças só em
+`fundamentals.json` não disparam envio. `enviar-dashboard.yml` é também quem
+commita `history/email_log.json`: a rotina lê essa trava, não a escreve.
+
+`validate.yml` roda em todo push e PR, sem filtro de caminho.
+
 ## Prompts mínimos das tarefas agendadas
 - Diária: "Siga o `CLAUDE.md` na raiz do repositório `jmagomez/mag7-financial-dashboard` (branch main). Use `src/daily.py` para a parte numérica."
 - Mensal: "Siga a seção 'Novo trimestre' do `CLAUDE.md`; mexa só em `fundamentals.json`; sem as 7 divulgações, apenas o status mensal."
