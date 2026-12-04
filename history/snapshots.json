@@ -203,6 +203,14 @@
    "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 328, "CRWV": 1233},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 87.0, "cdsMaxAgeDays": 126, "cdsStale": 4},
    "note": "Fechamento de 02/12 (quarta). AAPL 350,95 (-0,07%), MSFT 476,54 (+0,23%), NVDA 151,72 (-3,0%), AMZN 262,47 (0,0%), META 646,30 (-0,26%) e TSLA 424,59 (+0,03%) vêm da barra de cotações da Motley Fool (sem selo de horário; fonte única de valor), com as variações % conferidas no KuCoin (Tesla também no título do HeyGoTrade; NVDA -3,16% no StockTitan e -2,92% no Gate); GOOGL 291,63 (-2,78%) vem do Vista P Global e a variação confere com o KuCoin (a Fool lista GOOG a 288,49). Índices: S&P 500 7.401,26 (-0,04%), Nasdaq Composite 24.689,01 (-0,45%), Dow 51.257,32 (+0,63%). Sem snapshot de 30/11 e 01/12: a variação do painel (vs. 27/11) cobre três pregões. CDS 5a: Oracle ~328 e CoreWeave ~1.233 de 20/11 (Bloomberg via AI Weekly; segunda mão); demais sem cotação nova verificável."
+  },
+  {
+   "date": "2026-12-03",
+   "prices": {"AAPL": 346.85, "MSFT": 467.11, "NVDA": 150.57, "GOOGL": 291.71, "AMZN": 258.78, "META": 627.51, "TSLA": 424.76},
+   "marketCapB": {"AAPL": 5040, "MSFT": 3469, "NVDA": 3629, "GOOGL": 3586, "AMZN": 2798, "META": 1604, "TSLA": 1679},
+   "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 88.0, "cdsMaxAgeDays": 127, "cdsStale": 4},
+   "note": "Fechamento de 03/12 (quinta). AAPL 346,85 (-1,17%), MSFT 467,11 (-1,98%), NVDA 150,57 (-0,76%), AMZN 258,78 (-1,41%) e META 627,51 (-2,91%) vêm da barra de cotações da Motley Fool (sem selo de horário; fonte única de valor; variações % coerentes com os fechamentos de 02/12; AAPL -1,17% também no título do MarketAlleys); TSLA 424,76 (+0,04%) do HeyGoTrade (fechamento às 16h ET); GOOGL 291,71 (+0,03%) do StockAnalysis (fechamento de 03/12, 16h ET) — a Fool lista a classe C a 287,74 (-0,3%), divergência não resolvida. Índices de 03/12 não verificados. CDS 5a: Oracle ~356 (CNBC via FourWeekMBA, 24/11; segunda mão); demais sem cotação nova verificável."
   }
  ]
 }
