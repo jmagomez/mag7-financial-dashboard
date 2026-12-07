@@ -13,7 +13,11 @@ import validate
 
 @pytest.fixture()
 def base():
-    return C.load("data.json"), C.load("history/snapshots.json")
+    """data.json real SEM a proveniência gravada: o daily.py preserva o nível de preços/CDS do dia anterior,
+    então herdar o de hoje acoplaria os testes ao estado da rotina (07/12/2026: preços 'derived' quebraram o CI)."""
+    d = C.load("data.json")
+    d["meta"].pop("provenance", None)
+    return d, C.load("history/snapshots.json")
 
 
 def _delta(d, **extra):
@@ -61,6 +65,17 @@ def test_daily_grava_proveniencia_completa(base):
     with_level = {c["ticker"] for c in base[0]["companies"] if c["cds"] is not None} | {r["ticker"] for r in base[0]["meta"]["cdsRef"] if r["cds"] is not None}
     assert set(pv["cds"]) == with_level
     assert all(pv["cds"][t] == {"tier": "secondary", "asOf": m["cdsAsOf"][t]} for t in with_level)
+
+
+def test_nivel_derived_dos_precos_persiste_sem_priceTier(base):
+    """Cenário real de 07/12/2026: preços derivados de variações % ficam 'derived' até a rotina declarar outro nível."""
+    d1 = _run(base, priceTier="derived")
+    assert d1["meta"]["provenance"]["prices"]["tier"] == "derived"
+    d2, _ = daily.apply(d1, copy.deepcopy(base[1]), _delta(d1))
+    assert d2["meta"]["provenance"]["prices"]["tier"] == "derived"
+    d3, _ = daily.apply(d2, copy.deepcopy(base[1]), _delta(d2, priceTier="secondary"))
+    assert d3["meta"]["provenance"]["prices"]["tier"] == "secondary"
+    assert _issues(d3["meta"])[0] == []  # o nível derived/secondary é válido (o aviso de âncora velha é esperado em 2099)
 
 
 def test_nao_muda_nenhum_campo_existente(base):
