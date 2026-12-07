@@ -211,6 +211,14 @@
    "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 88.0, "cdsMaxAgeDays": 127, "cdsStale": 4},
    "note": "Fechamento de 03/12 (quinta). AAPL 346,85 (-1,17%), MSFT 467,11 (-1,98%), NVDA 150,57 (-0,76%), AMZN 258,78 (-1,41%) e META 627,51 (-2,91%) vêm da barra de cotações da Motley Fool (sem selo de horário; fonte única de valor; variações % coerentes com os fechamentos de 02/12; AAPL -1,17% também no título do MarketAlleys); TSLA 424,76 (+0,04%) do HeyGoTrade (fechamento às 16h ET); GOOGL 291,71 (+0,03%) do StockAnalysis (fechamento de 03/12, 16h ET) — a Fool lista a classe C a 287,74 (-0,3%), divergência não resolvida. Índices de 03/12 não verificados. CDS 5a: Oracle ~356 (CNBC via FourWeekMBA, 24/11; segunda mão); demais sem cotação nova verificável."
+  },
+  {
+   "date": "2026-12-04",
+   "prices": {"AAPL": 345.88, "MSFT": 450.01, "NVDA": 138.81, "GOOGL": 285.38, "AMZN": 254.51, "META": 625.69, "TSLA": 410.66},
+   "marketCapB": {"AAPL": 5026, "MSFT": 3342, "NVDA": 3345, "GOOGL": 3508, "AMZN": 2752, "META": 1599, "TSLA": 1623},
+   "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 89.0, "cdsMaxAgeDays": 128, "cdsStale": 4},
+   "note": "Fechamento de 04/12 (sexta). NVDA 138,81 (-7,81%) vem do Swingfolio (WSJ: -7,8% no fechamento). AAPL, MSFT, GOOGL, AMZN, META e TSLA são DERIVADOS: fechamento de 03/12 × variação % do Swingfolio (-0,28, -3,66, -2,17, -1,65, -0,29 e -3,32), pois nenhuma fonte achada cita o preço; TradingKey dá MSFT -3,08% e TSLA -3,42% (horário incerto). Índices: S&P 500 7.297,07 (-1,47%), Nasdaq Composite 24.186,78 (-2,37%), Dow 50.760,79 (-0,77%). Pós-bolsa da Nvidia (-2,7%) não incluído. CDS sem cotação nova verificável."
   }
  ]
 }
