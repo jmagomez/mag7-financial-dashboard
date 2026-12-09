@@ -227,6 +227,14 @@
    "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 89.6, "cdsMaxAgeDays": 131, "cdsStale": 4},
    "note": "Fechamento de 07/12 (segunda). AAPL, MSFT, NVDA, AMZN, META e TSLA vêm da barra de cotações da Motley Fool (NVDA também WSJ via STL News: 130,87; TSLA -10,4% AP/Reuters). GOOGL 287,87 é DERIVADO: 285,39 (04/12, StockAnalysis) × variação da GOOG (+2,45 sobre 281,53), pois a fonte não cita a classe A. Índices: S&P 500 7.222,54 (-1,02%), Nasdaq Composite 23.826,04 (-1,49%), Dow 50.420,61 (-0,67%). Tesla e SpaceX encerraram as negociações de fusão (8-K de 07/12). CDS: só Nvidia ~143 (24/11, Bloomberg via Seeking Alpha; nova cotação, segunda mão)."
+  },
+  {
+   "date": "2026-12-08",
+   "prices": {"AAPL": 354.05, "MSFT": 476.88, "NVDA": 129.86, "GOOGL": 283.9, "AMZN": 259.43, "META": 660.62, "TSLA": 364.7},
+   "marketCapB": {"AAPL": 5145, "MSFT": 3541, "NVDA": 3130, "GOOGL": 3490, "AMZN": 2805, "META": 1689, "TSLA": 1442},
+   "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 90.6, "cdsMaxAgeDays": 132, "cdsStale": 4},
+   "note": "Fechamento de 08/12 (terça). AAPL, MSFT, NVDA, AMZN, META e TSLA vêm da barra de cotações da Motley Fool (16h51 em Nova York; variações conferem com os fechamentos de 07/12). GOOGL 283,90 é DERIVADO: 287,87 (07/12) × variação da GOOG (-3,92 sobre 283,98), pois a fonte não cita a classe A. Índices: S&P 500 7.257,08 (+0,48%), Nasdaq Composite 24.026,11 (+0,84%), Dow 50.738,80 (+0,63%). Microsoft +4,0% após proposta de padrões de segurança de IA; Nvidia -0,8% (5ª queda seguida). CDS: sem cotação nova."
   }
  ]
 }
