@@ -235,6 +235,14 @@
    "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 90.6, "cdsMaxAgeDays": 132, "cdsStale": 4},
    "note": "Fechamento de 08/12 (terça). AAPL, MSFT, NVDA, AMZN, META e TSLA vêm da barra de cotações da Motley Fool (16h51 em Nova York; variações conferem com os fechamentos de 07/12). GOOGL 283,90 é DERIVADO: 287,87 (07/12) × variação da GOOG (-3,92 sobre 283,98), pois a fonte não cita a classe A. Índices: S&P 500 7.257,08 (+0,48%), Nasdaq Composite 24.026,11 (+0,84%), Dow 50.738,80 (+0,63%). Microsoft +4,0% após proposta de padrões de segurança de IA; Nvidia -0,8% (5ª queda seguida). CDS: sem cotação nova."
+  },
+  {
+   "date": "2026-12-09",
+   "prices": {"AAPL": 352.28, "MSFT": 457.89, "NVDA": 132.82, "GOOGL": 281.88, "AMZN": 257.56, "META": 651.17, "TSLA": 349.02},
+   "marketCapB": {"AAPL": 5119, "MSFT": 3400, "NVDA": 3201, "GOOGL": 3465, "AMZN": 2785, "META": 1665, "TSLA": 1380},
+   "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 91.6, "cdsMaxAgeDays": 133, "cdsStale": 4},
+   "note": "Fechamento de 09/12 (quarta). MSFT 457,89, NVDA 132,82 e TSLA 349,02 em duas fontes (Vista Global; Swingfolio/Wisevoter). AAPL, GOOGL, AMZN e META DERIVADOS: fechamento de 08/12 × variação % (Swingfolio: -0,50%, -0,71%, -0,72%, -1,43%). Índices: S&P 500 7.258,07 (+0,01%), Nasdaq 24.063,38 (+0,16%), Dow 50.735,17 (-0,01%). Fed +0,25 p.p. (4,00%-4,25%). Nvidia +2,3% com relato não confirmado do 10-Q. CDS: sem cotação nova."
   }
  ]
 }
