@@ -259,6 +259,22 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 385, "CRWV": 1233},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 90.8, "cdsMaxAgeDays": 135, "cdsStale": 4},
    "note": "Fechamento de 11/12: barra de cotações do Motley Fool (Apple, Microsoft, Nvidia, Amazon, Meta, Tesla), batendo em centavos com o fechamento de 10/12 × variação % do Portfolio Terminal; Nvidia também no The Company Chronicle (127,53); GOOGL no aktiencheck (268,85; -1,15% sobre 271,98) e no Motley Fool. O GOOGL de 10/12 gravado (271,34) era derivado; o fechamento foi 271,98 (não reescrito). CDS sem cotação nova."
+  },
+  {
+   "date": "2026-12-14",
+   "prices": {"AAPL": 332.66, "MSFT": 428.21, "NVDA": 123.62, "GOOGL": 266.59, "AMZN": 253.27, "META": 659.16, "TSLA": 362.58},
+   "marketCapB": {"AAPL": 4834, "MSFT": 3180, "NVDA": 2979, "GOOGL": 3277, "AMZN": 2739, "META": 1685, "TSLA": 1433},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 385, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 93.8, "cdsMaxAgeDays": 138, "cdsStale": 4},
+   "note": "Fechamento de 14/12 (segunda). Preços DERIVADOS: fechamento de 11/12 × variação % do dia (Portfolio Terminal; mesmas % no TechFlow): AAPL -1,77%, MSFT -2,66%, NVDA -3,07%, GOOGL -0,84%, AMZN +0,35%, META -4,10%, TSLA +3,84%. NVDA 123,62 = fechamento de 15/12 (119,22) + queda de 4,40 do Yahoo Finance; META bate com a última negociação de 659,14 do Defense World (não oficial). Instantâneo gravado retroativamente em 16/12 (a rotina não rodou em 15/12). Índices: S&P 500 6.984,58 (-1,15%), Nasdaq 23.308,75 (-1,18%), Dow 48.499,55 (-1,01%). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-15",
+   "prices": {"AAPL": 327.67, "MSFT": 422.3, "NVDA": 119.22, "GOOGL": 262.56, "AMZN": 250.86, "META": 657.84, "TSLA": 366.18},
+   "marketCapB": {"AAPL": 4762, "MSFT": 3136, "NVDA": 2873, "GOOGL": 3228, "AMZN": 2713, "META": 1682, "TSLA": 1447},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 94.8, "cdsMaxAgeDays": 139, "cdsStale": 4},
+   "note": "Fechamento de 15/12 (terça). Preços DERIVADOS: fechamento de 14/12 (derivado) × variação % do dia (Portfolio Terminal): AAPL -1,50%, MSFT -1,38%, NVDA -3,56%, GOOGL -1,51%, AMZN -0,95%, TSLA +1,00%; META -0,2% de fonte única (SSBCrack; ±0,3 US$). Âncoras absolutas: NVDA 119,22 (Yahoo Finance, Wall Street Republic, Around Prague) e TSLA 366,18 (Wall Street Republic). Índices: S&P 500 6.893,46 (-1,30%), Nasdaq 23.106,43 (-0,87%), Dow 47.713,51 (-1,62%). CDS novo, segunda mão: Oracle ~374 (mínima intradiária de 15/12; Bloomberg/ICE via TradingKey)."
   }
  ]
 }
