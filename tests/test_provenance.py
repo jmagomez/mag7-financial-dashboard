@@ -53,7 +53,7 @@ def test_acoes_reportadas_vem_de_fundamentals_e_recusa_lacuna():
 
 
 def test_daily_grava_proveniencia_completa(base):
-    out = _run(base)
+    out = _run(base, priceTier="secondary")  # explícito: sem isso o nível herda o do data.json do dia anterior
     m = out["meta"]
     pv = m["provenance"]
     assert pv["prices"] == {"tier": "secondary", "asOf": "2099-01-01", "source": out["priceSource"]["label"]}
