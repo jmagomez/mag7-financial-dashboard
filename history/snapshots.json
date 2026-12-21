@@ -291,6 +291,14 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 96.8, "cdsMaxAgeDays": 141, "cdsStale": 4},
    "note": "Fechamento de 17/12 (quinta). Preços com âncora absoluta (barra de cotações do Motley Fool, Yahoo Finance, vistapglobal, GuruFocus), consistentes (±0,02) com o derivado de 16/12 × % do dia do Portfolio Terminal: AAPL +0,66%, MSFT +4,00%, NVDA +11,75%, GOOGL +5,23%, AMZN +3,65%, TSLA +3,43%; META +3,8% (preço citado, não confirmado como fechamento). Índices: S&P 500 7.196,60 (+3,19%), Nasdaq 24.420,18 (+4,14%), Dow 48.973,79 (+2,21%). CDS novo, segunda mão: CoreWeave ~1.294 (15/12). Sem CDS novo para as Mag 7."
+  },
+  {
+   "date": "2026-12-18",
+   "prices": {"AAPL": 337.76, "MSFT": 452.15, "NVDA": 141.22, "GOOGL": 282.49, "AMZN": 264.38, "META": 712.46, "TSLA": 393.33},
+   "marketCapB": {"AAPL": 4908, "MSFT": 3358, "NVDA": 3403, "GOOGL": 3473, "AMZN": 2859, "META": 1821, "TSLA": 1555},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 97.8, "cdsMaxAgeDays": 142, "cdsStale": 4},
+   "note": "Fechamento de 18/12 (sexta). Preços: NVDA 141,22 e AAPL 337,76 com âncora em dólar (The Closing Print; Meta Trading Club); MSFT, GOOGL, AMZN, META e TSLA de tabela de cotações em cache (MarketAlleys), consistentes (±0,02) com 17/12 × % do dia (Portfolio Terminal/TechFlow): AAPL +2,75%, MSFT +2,95%, NVDA +2,50%, GOOGL +0,92%, AMZN +1,91%, META +1,23%, TSLA +4,60% (a tabela traz TSLA 393,40/+4,62%; mantido 393,33). Índices: S&P 500 7.301,33 (+1,46%), Nasdaq 24.888,18 (+1,92%), Dow 49.574,63 (+1,23%). Sem CDS novo."
   }
  ]
 }
