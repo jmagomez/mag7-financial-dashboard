@@ -299,6 +299,14 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 97.8, "cdsMaxAgeDays": 142, "cdsStale": 4},
    "note": "Fechamento de 18/12 (sexta). Preços: NVDA 141,22 e AAPL 337,76 com âncora em dólar (The Closing Print; Meta Trading Club); MSFT, GOOGL, AMZN, META e TSLA de tabela de cotações em cache (MarketAlleys), consistentes (±0,02) com 17/12 × % do dia (Portfolio Terminal/TechFlow): AAPL +2,75%, MSFT +2,95%, NVDA +2,50%, GOOGL +0,92%, AMZN +1,91%, META +1,23%, TSLA +4,60% (a tabela traz TSLA 393,40/+4,62%; mantido 393,33). Índices: S&P 500 7.301,33 (+1,46%), Nasdaq 24.888,18 (+1,92%), Dow 49.574,63 (+1,23%). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-21",
+   "prices": {"AAPL": 342.01, "MSFT": 458.76, "NVDA": 141.44, "GOOGL": 290.16, "AMZN": 269.62, "META": 722.49, "TSLA": 391.54},
+   "marketCapB": {"AAPL": 4970, "MSFT": 3407, "NVDA": 3409, "GOOGL": 3567, "AMZN": 2915, "META": 1847, "TSLA": 1548},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 100.8, "cdsMaxAgeDays": 145, "cdsStale": 4},
+   "note": "Fechamento de 21/12 (segunda). NVDA 141,44 (HeyGoTrade), GOOGL 290,16 e TSLA 391,54 (Vistapglobal; Tesla −0,46%) com âncora em dólar; AAPL 342,01, MSFT 458,76, AMZN 269,62 e META 722,49 do cabeçalho de cotações do Motley Fool, não declarado como fechamento, coerentes com 18/12 × variação do dia (AAPL +1,3%, MSFT +1,5%, AMZN +2,0%, META +1,4%). Índices: S&P 500 7.349,16 (+0,66%), Nasdaq 25.017,28 (+0,52%), Dow 49.799,83 (+0,45%). Sem CDS novo."
   }
  ]
 }
