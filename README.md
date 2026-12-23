@@ -41,7 +41,7 @@ Botão **Exportar dados (CSV)** gera um arquivo com todas as métricas, inclusiv
 | `src/send_email.py` | E-mail executivo diário (SMTP). Pula `[skip-email]` e aplica a trava diária. `--dry-run` gera `preview.html`. |
 | `.github/workflows/enviar-dashboard.yml` | Action existente: executa `src/send_email.py` em push que altere `data.json`. |
 | `.github/workflows/validate.yml` | CI: validação + dry-run do e-mail em todo push/PR. |
-| `.github/workflows/ci.yml` | CI do `web/`: tipos, testes, build, e2e (axe) e Lighthouse. |
+| `.github/workflows/ci.yml` | CI completo em todo push/PR: **Dados + Python** (`ruff`, `validate.py`, `pytest`, dry-run do e-mail), **Web** (tipos, 172 testes, build) e **E2E** (Playwright + axe) com Lighthouse. Um commit de dados da rotina diária também passa por ele. |
 | `.github/workflows/pages.yml` | Publica `web/` e os JSONs no GitHub Pages quando `web/`, `data.json`, `fundamentals.json`, `glossary.json` ou `history/` mudam em `main`. |
 
 ### `fundamentals.json` → bloco `derived` (fonte única auditável)
@@ -99,7 +99,7 @@ Limitações conhecidas, por severidade, exibidas no painel ("Auditoria crítica
 
 ## Como atualizar
 
-- **Diário**: `python3 src/daily.py delta.json` (ver `CLAUDE.md`) — nunca editar preços/market cap/pesos à mão.
+- **Diário**: `python3 src/daily.py delta.json` (ver `CLAUDE.md`) — nunca editar preços/market cap/pesos à mão. Antes de commitar o `data.json`, rode `python3 src/validate.py` **e** `python3 -m pytest -q`: o CI roda os dois em todo push, e os testes não podem assumir o estado do dia (o nível `derived` de preços, por exemplo, é preservado de um dia para o outro; ver as Armadilhas do `CLAUDE.md`).
 - **Novo trimestre** (manual, só `fundamentals.json`): acrescente o período em `revHistory`/`niHistory` (mantendo a janela de 10), atualize `quarter`, `historyLabels`, `quarterLabel` e o `derived`; os textos de narrativa fixos em `web/src/ui/` (notas, rótulos de trimestre) são revisados à mão (o validador avisa quando ficam defasados). Detalhes no `CLAUDE.md`.
 - Campos diários de `meta`: `cdsAsOf`, `catalysts`, `dailyBrief`, `audit`, `cdsNote`, `priceNote`. Siglas novas vão em `glossary.json`.
 

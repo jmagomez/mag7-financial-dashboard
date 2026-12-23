@@ -219,6 +219,102 @@
    "cds": {"MSFT": 53, "NVDA": 145, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 89.0, "cdsMaxAgeDays": 128, "cdsStale": 4},
    "note": "Fechamento de 04/12 (sexta). NVDA 138,81 (-7,81%) vem do Swingfolio (WSJ: -7,8% no fechamento). AAPL, MSFT, GOOGL, AMZN, META e TSLA são DERIVADOS: fechamento de 03/12 × variação % do Swingfolio (-0,28, -3,66, -2,17, -1,65, -0,29 e -3,32), pois nenhuma fonte achada cita o preço; TradingKey dá MSFT -3,08% e TSLA -3,42% (horário incerto). Índices: S&P 500 7.297,07 (-1,47%), Nasdaq Composite 24.186,78 (-2,37%), Dow 50.760,79 (-0,77%). Pós-bolsa da Nvidia (-2,7%) não incluído. CDS sem cotação nova verificável."
+  },
+  {
+   "date": "2026-12-07",
+   "prices": {"AAPL": 349.46, "MSFT": 458.57, "NVDA": 130.87, "GOOGL": 287.87, "AMZN": 255.26, "META": 650.6, "TSLA": 368.12},
+   "marketCapB": {"AAPL": 5078, "MSFT": 3405, "NVDA": 3154, "GOOGL": 3539, "AMZN": 2760, "META": 1663, "TSLA": 1455},
+   "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 89.6, "cdsMaxAgeDays": 131, "cdsStale": 4},
+   "note": "Fechamento de 07/12 (segunda). AAPL, MSFT, NVDA, AMZN, META e TSLA vêm da barra de cotações da Motley Fool (NVDA também WSJ via STL News: 130,87; TSLA -10,4% AP/Reuters). GOOGL 287,87 é DERIVADO: 285,39 (04/12, StockAnalysis) × variação da GOOG (+2,45 sobre 281,53), pois a fonte não cita a classe A. Índices: S&P 500 7.222,54 (-1,02%), Nasdaq Composite 23.826,04 (-1,49%), Dow 50.420,61 (-0,67%). Tesla e SpaceX encerraram as negociações de fusão (8-K de 07/12). CDS: só Nvidia ~143 (24/11, Bloomberg via Seeking Alpha; nova cotação, segunda mão)."
+  },
+  {
+   "date": "2026-12-08",
+   "prices": {"AAPL": 354.05, "MSFT": 476.88, "NVDA": 129.86, "GOOGL": 283.9, "AMZN": 259.43, "META": 660.62, "TSLA": 364.7},
+   "marketCapB": {"AAPL": 5145, "MSFT": 3541, "NVDA": 3130, "GOOGL": 3490, "AMZN": 2805, "META": 1689, "TSLA": 1442},
+   "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 90.6, "cdsMaxAgeDays": 132, "cdsStale": 4},
+   "note": "Fechamento de 08/12 (terça). AAPL, MSFT, NVDA, AMZN, META e TSLA vêm da barra de cotações da Motley Fool (16h51 em Nova York; variações conferem com os fechamentos de 07/12). GOOGL 283,90 é DERIVADO: 287,87 (07/12) × variação da GOOG (-3,92 sobre 283,98), pois a fonte não cita a classe A. Índices: S&P 500 7.257,08 (+0,48%), Nasdaq Composite 24.026,11 (+0,84%), Dow 50.738,80 (+0,63%). Microsoft +4,0% após proposta de padrões de segurança de IA; Nvidia -0,8% (5ª queda seguida). CDS: sem cotação nova."
+  },
+  {
+   "date": "2026-12-09",
+   "prices": {"AAPL": 352.28, "MSFT": 457.89, "NVDA": 132.82, "GOOGL": 281.88, "AMZN": 257.56, "META": 651.17, "TSLA": 349.02},
+   "marketCapB": {"AAPL": 5119, "MSFT": 3400, "NVDA": 3201, "GOOGL": 3465, "AMZN": 2785, "META": 1665, "TSLA": 1380},
+   "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 91.6, "cdsMaxAgeDays": 133, "cdsStale": 4},
+   "note": "Fechamento de 09/12 (quarta). MSFT 457,89, NVDA 132,82 e TSLA 349,02 em duas fontes (Vista Global; Swingfolio/Wisevoter). AAPL, GOOGL, AMZN e META DERIVADOS: fechamento de 08/12 × variação % (Swingfolio: -0,50%, -0,71%, -0,72%, -1,43%). Índices: S&P 500 7.258,07 (+0,01%), Nasdaq 24.063,38 (+0,16%), Dow 50.735,17 (-0,01%). Fed +0,25 p.p. (4,00%-4,25%). Nvidia +2,3% com relato não confirmado do 10-Q. CDS: sem cotação nova."
+  },
+  {
+   "date": "2026-12-10",
+   "prices": {"AAPL": 341.43, "MSFT": 441.6, "NVDA": 125.57, "GOOGL": 271.34, "AMZN": 249.89, "META": 649.34, "TSLA": 347.87},
+   "marketCapB": {"AAPL": 4962, "MSFT": 3279, "NVDA": 3026, "GOOGL": 3336, "AMZN": 2702, "META": 1660, "TSLA": 1375},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 385, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 89.8, "cdsMaxAgeDays": 134, "cdsStale": 4},
+   "note": "Fechamento de 10/12 (quinta). Preços DERIVADOS: fechamento de 09/12 × variação % do dia (Longbridge, Portfolio Terminal): AAPL -3,08%, MSFT -3,56%, NVDA -5,46%, GOOGL -3,74%, AMZN -2,97%, META -0,28%, TSLA -0,33%. Cotações em tela de Motley Fool batem em Apple 341,43, Microsoft 441,60, Nvidia 125,57, Meta 649,34, Tesla 347,87 e Amazon 249,89; GOOGL (271,34) só derivado (a fonte mostra GOOG, outra classe). Slickcharts (sem horário) divergiu em Meta e Tesla e foi descartado. Índices: S&P 500 7.046,57 (-2,91%), Nasdaq 23.334,34 (-3,03%), Dow 49.148,59 (-3,13%). CDS novos, segunda mão: Nvidia ~136 (08/12, Tenet Research via CryptoBriefing), Oracle ~385 (04/12, Dealroom, sem atribuição)."
+  },
+  {
+   "date": "2026-12-11",
+   "prices": {"AAPL": 338.65, "MSFT": 439.91, "NVDA": 127.53, "GOOGL": 268.85, "AMZN": 252.39, "META": 687.34, "TSLA": 349.17},
+   "marketCapB": {"AAPL": 4921, "MSFT": 3267, "NVDA": 3073, "GOOGL": 3305, "AMZN": 2729, "META": 1757, "TSLA": 1380},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 385, "CRWV": 1233},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 90.8, "cdsMaxAgeDays": 135, "cdsStale": 4},
+   "note": "Fechamento de 11/12: barra de cotações do Motley Fool (Apple, Microsoft, Nvidia, Amazon, Meta, Tesla), batendo em centavos com o fechamento de 10/12 × variação % do Portfolio Terminal; Nvidia também no The Company Chronicle (127,53); GOOGL no aktiencheck (268,85; -1,15% sobre 271,98) e no Motley Fool. O GOOGL de 10/12 gravado (271,34) era derivado; o fechamento foi 271,98 (não reescrito). CDS sem cotação nova."
+  },
+  {
+   "date": "2026-12-14",
+   "prices": {"AAPL": 332.66, "MSFT": 428.21, "NVDA": 123.62, "GOOGL": 266.59, "AMZN": 253.27, "META": 659.16, "TSLA": 362.58},
+   "marketCapB": {"AAPL": 4834, "MSFT": 3180, "NVDA": 2979, "GOOGL": 3277, "AMZN": 2739, "META": 1685, "TSLA": 1433},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 385, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 93.8, "cdsMaxAgeDays": 138, "cdsStale": 4},
+   "note": "Fechamento de 14/12 (segunda). Preços DERIVADOS: fechamento de 11/12 × variação % do dia (Portfolio Terminal; mesmas % no TechFlow): AAPL -1,77%, MSFT -2,66%, NVDA -3,07%, GOOGL -0,84%, AMZN +0,35%, META -4,10%, TSLA +3,84%. NVDA 123,62 = fechamento de 15/12 (119,22) + queda de 4,40 do Yahoo Finance; META bate com a última negociação de 659,14 do Defense World (não oficial). Instantâneo gravado retroativamente em 16/12 (a rotina não rodou em 15/12). Índices: S&P 500 6.984,58 (-1,15%), Nasdaq 23.308,75 (-1,18%), Dow 48.499,55 (-1,01%). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-15",
+   "prices": {"AAPL": 327.67, "MSFT": 422.3, "NVDA": 119.22, "GOOGL": 262.56, "AMZN": 250.86, "META": 657.84, "TSLA": 366.18},
+   "marketCapB": {"AAPL": 4762, "MSFT": 3136, "NVDA": 2873, "GOOGL": 3228, "AMZN": 2713, "META": 1682, "TSLA": 1447},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 94.8, "cdsMaxAgeDays": 139, "cdsStale": 4},
+   "note": "Fechamento de 15/12 (terça). Preços DERIVADOS: fechamento de 14/12 (derivado) × variação % do dia (Portfolio Terminal): AAPL -1,50%, MSFT -1,38%, NVDA -3,56%, GOOGL -1,51%, AMZN -0,95%, TSLA +1,00%; META -0,2% de fonte única (SSBCrack; ±0,3 US$). Âncoras absolutas: NVDA 119,22 (Yahoo Finance, Wall Street Republic, Around Prague) e TSLA 366,18 (Wall Street Republic). Índices: S&P 500 6.893,46 (-1,30%), Nasdaq 23.106,43 (-0,87%), Dow 47.713,51 (-1,62%). CDS novo, segunda mão: Oracle ~374 (mínima intradiária de 15/12; Bloomberg/ICE via TradingKey)."
+  },
+  {
+   "date": "2026-12-16",
+   "prices": {"AAPL": 326.56, "MSFT": 422.3, "NVDA": 123.29, "GOOGL": 266.0, "AMZN": 250.28, "META": 678.04, "TSLA": 363.54},
+   "marketCapB": {"AAPL": 4746, "MSFT": 3136, "NVDA": 2971, "GOOGL": 3270, "AMZN": 2706, "META": 1733, "TSLA": 1437},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1233},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 95.8, "cdsMaxAgeDays": 140, "cdsStale": 4},
+   "note": "Fechamento de 16/12 (quarta). Preços DERIVADOS: fechamento de 15/12 (derivado) × variação % do dia (Portfolio Terminal): AAPL -0,34%, MSFT 0,00%, NVDA +3,41%, GOOGL +1,31%, AMZN -0,23%, META +3,07%, TSLA -0,72% (Swingfolio traz as mesmas % para AAPL, NVDA, GOOGL e META). Índices: S&P 500 6.974,08 (+1,17%), Nasdaq 23.448,50 (+1,48%), Dow 47.916,42 (+0,43%). Instantâneo gravado retroativamente em 18/12 (a rotina não rodou em 17/12). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-17",
+   "prices": {"AAPL": 328.73, "MSFT": 439.2, "NVDA": 137.77, "GOOGL": 279.92, "AMZN": 259.43, "META": 703.8, "TSLA": 376.03},
+   "marketCapB": {"AAPL": 4777, "MSFT": 3262, "NVDA": 3320, "GOOGL": 3441, "AMZN": 2805, "META": 1799, "TSLA": 1486},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 96.8, "cdsMaxAgeDays": 141, "cdsStale": 4},
+   "note": "Fechamento de 17/12 (quinta). Preços com âncora absoluta (barra de cotações do Motley Fool, Yahoo Finance, vistapglobal, GuruFocus), consistentes (±0,02) com o derivado de 16/12 × % do dia do Portfolio Terminal: AAPL +0,66%, MSFT +4,00%, NVDA +11,75%, GOOGL +5,23%, AMZN +3,65%, TSLA +3,43%; META +3,8% (preço citado, não confirmado como fechamento). Índices: S&P 500 7.196,60 (+3,19%), Nasdaq 24.420,18 (+4,14%), Dow 48.973,79 (+2,21%). CDS novo, segunda mão: CoreWeave ~1.294 (15/12). Sem CDS novo para as Mag 7."
+  },
+  {
+   "date": "2026-12-18",
+   "prices": {"AAPL": 337.76, "MSFT": 452.15, "NVDA": 141.22, "GOOGL": 282.49, "AMZN": 264.38, "META": 712.46, "TSLA": 393.33},
+   "marketCapB": {"AAPL": 4908, "MSFT": 3358, "NVDA": 3403, "GOOGL": 3473, "AMZN": 2859, "META": 1821, "TSLA": 1555},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 97.8, "cdsMaxAgeDays": 142, "cdsStale": 4},
+   "note": "Fechamento de 18/12 (sexta). Preços: NVDA 141,22 e AAPL 337,76 com âncora em dólar (The Closing Print; Meta Trading Club); MSFT, GOOGL, AMZN, META e TSLA de tabela de cotações em cache (MarketAlleys), consistentes (±0,02) com 17/12 × % do dia (Portfolio Terminal/TechFlow): AAPL +2,75%, MSFT +2,95%, NVDA +2,50%, GOOGL +0,92%, AMZN +1,91%, META +1,23%, TSLA +4,60% (a tabela traz TSLA 393,40/+4,62%; mantido 393,33). Índices: S&P 500 7.301,33 (+1,46%), Nasdaq 24.888,18 (+1,92%), Dow 49.574,63 (+1,23%). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-21",
+   "prices": {"AAPL": 342.01, "MSFT": 458.76, "NVDA": 141.44, "GOOGL": 290.16, "AMZN": 269.62, "META": 722.49, "TSLA": 391.54},
+   "marketCapB": {"AAPL": 4970, "MSFT": 3407, "NVDA": 3409, "GOOGL": 3567, "AMZN": 2915, "META": 1847, "TSLA": 1548},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 100.8, "cdsMaxAgeDays": 145, "cdsStale": 4},
+   "note": "Fechamento de 21/12 (segunda). NVDA 141,44 (HeyGoTrade), GOOGL 290,16 e TSLA 391,54 (Vistapglobal; Tesla −0,46%) com âncora em dólar; AAPL 342,01, MSFT 458,76, AMZN 269,62 e META 722,49 do cabeçalho de cotações do Motley Fool, não declarado como fechamento, coerentes com 18/12 × variação do dia (AAPL +1,3%, MSFT +1,5%, AMZN +2,0%, META +1,4%). Índices: S&P 500 7.349,16 (+0,66%), Nasdaq 25.017,28 (+0,52%), Dow 49.799,83 (+0,45%). Sem CDS novo."
+  },
+  {
+   "date": "2026-12-22",
+   "prices": {"AAPL": 341.54, "MSFT": 458.91, "NVDA": 134.93, "GOOGL": 289.92, "AMZN": 272.83, "META": 732.04, "TSLA": 392.16},
+   "marketCapB": {"AAPL": 4963, "MSFT": 3408, "NVDA": 3252, "GOOGL": 3564, "AMZN": 2950, "META": 1871, "TSLA": 1550},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 101.8, "cdsMaxAgeDays": 146, "cdsStale": 4},
+   "note": "Fechamento de 22/12 (terça). Preços da tabela em cache do MarketAlleys (21h UTC, 'pode estar atrasada'; não declarado como fechamento oficial); NVDA 134,93 também em HeyGoTrade. Variações sobre 21/12 batem com o cache (AAPL −0,14%, MSFT +0,03%, NVDA −4,60%, GOOGL −0,08%, AMZN +1,19%, META +1,32%, TSLA +0,16%). Índices (AP, 16h ET): S&P 500 7.318,07 (−0,42%), Nasdaq 24.745,98 (−1,08%), Dow 49.781,23 (−0,04%). S&P Global Ratings rebaixou a Nvidia de AA para AA- (perspectiva negativa) em 22/12. Sem CDS novo adotado."
   }
  ]
 }
