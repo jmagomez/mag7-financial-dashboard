@@ -1,12 +1,15 @@
 """derived.waccInputs: estrutura validada por validate.py e coerência com o resto de fundamentals.json."""
 import copy
-from datetime import date
+from datetime import date, timedelta
 
 import common as C
 import validate
 
 
-def _check(der, today=date(2026, 11, 13)):
+def _check(der, today=None):
+    # "Hoje" é a data das entradas do próprio arquivo: fixo no código, quebrava a cada atualização mensal.
+    # Data futura no arquivo real continua barrada por `python src/validate.py`, que roda no CI com o dia de verdade.
+    today = today or date.fromisoformat(_real()["waccInputs"]["asOf"])
     validate.errors.clear()
     validate.warnings.clear()
     validate.check_wacc(der, today)
@@ -51,6 +54,7 @@ def test_erros_de_estrutura():
 
 def test_avisa_entradas_velhas():
     der = _real()
-    _, warns = _check(der, today=date(2027, 4, 1))
+    asof = date.fromisoformat(der["waccInputs"]["asOf"])
+    _, warns = _check(der, today=asof + timedelta(days=365))
     txt = " | ".join(warns)
     assert "rfPct" in txt and "erpPct" in txt and "beta de" in txt
