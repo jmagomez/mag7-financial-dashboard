@@ -315,6 +315,14 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 101.8, "cdsMaxAgeDays": 146, "cdsStale": 4},
    "note": "Fechamento de 22/12 (terça). Preços da tabela em cache do MarketAlleys (21h UTC, 'pode estar atrasada'; não declarado como fechamento oficial); NVDA 134,93 também em HeyGoTrade. Variações sobre 21/12 batem com o cache (AAPL −0,14%, MSFT +0,03%, NVDA −4,60%, GOOGL −0,08%, AMZN +1,19%, META +1,32%, TSLA +0,16%). Índices (AP, 16h ET): S&P 500 7.318,07 (−0,42%), Nasdaq 24.745,98 (−1,08%), Dow 49.781,23 (−0,04%). S&P Global Ratings rebaixou a Nvidia de AA para AA- (perspectiva negativa) em 22/12. Sem CDS novo adotado."
+  },
+  {
+   "date": "2026-12-23",
+   "prices": {"AAPL": 342.43, "MSFT": 460.21, "NVDA": 140.81, "GOOGL": 289.42, "AMZN": 273.24, "META": 730.22, "TSLA": 394.02},
+   "marketCapB": {"AAPL": 4976, "MSFT": 3418, "NVDA": 3379, "GOOGL": 3558, "AMZN": 2955, "META": 1867, "TSLA": 1557},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 102.8, "cdsMaxAgeDays": 147, "cdsStale": 4},
+   "note": "Fechamento de 23/12 (quarta). Preços da tabela em cache do MarketAlleys (21h Greenwich; 'vs prior close', não declarado como fechamento oficial). Segunda fonte: StockAnalysis (AAPL 342,43; NVDA 140,81; AMZN 273,24; GOOGL 289,42; TSLA 394,02); META 730,22 coerente com −0,25% de agregador; MSFT 460,21 só no cache. Variações sobre 22/12: AAPL +0,26%, MSFT +0,28%, NVDA +4,36%, GOOGL −0,17%, AMZN +0,15%, META −0,25%, TSLA +0,47%. Sem CDS novo adotado; rating da Nvidia já em AA- (S&P, 22/12)."
   }
  ]
 }
