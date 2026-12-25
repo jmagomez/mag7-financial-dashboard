@@ -323,6 +323,14 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 102.8, "cdsMaxAgeDays": 147, "cdsStale": 4},
    "note": "Fechamento de 23/12 (quarta). Preços da tabela em cache do MarketAlleys (21h Greenwich; 'vs prior close', não declarado como fechamento oficial). Segunda fonte: StockAnalysis (AAPL 342,43; NVDA 140,81; AMZN 273,24; GOOGL 289,42; TSLA 394,02); META 730,22 coerente com −0,25% de agregador; MSFT 460,21 só no cache. Variações sobre 22/12: AAPL +0,26%, MSFT +0,28%, NVDA +4,36%, GOOGL −0,17%, AMZN +0,15%, META −0,25%, TSLA +0,47%. Sem CDS novo adotado; rating da Nvidia já em AA- (S&P, 22/12)."
+  },
+  {
+   "date": "2026-12-24",
+   "prices": {"AAPL": 345.67, "MSFT": 466.63, "NVDA": 141.83, "GOOGL": 289.42, "AMZN": 274.21, "META": 736.89, "TSLA": 393.52},
+   "marketCapB": {"AAPL": 5023, "MSFT": 3465, "NVDA": 3404, "GOOGL": 3558, "AMZN": 2965, "META": 1884, "TSLA": 1555},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 103.8, "cdsMaxAgeDays": 148, "cdsStale": 4},
+   "note": "Fechamento de 24/12 (quinta; meio pregão, 13h ET). Seis preços da barra de cotações do Motley Fool (artigo das 16h37 ET): AAPL 345,67 (+0,95%), MSFT 466,63 (+1,40%), NVDA 141,83 (+0,72%), AMZN 274,21 (+0,35%), META 736,89 (+0,91%), TSLA 393,52 (−0,13%); preço menos variação reproduz os fechamentos de 23/12 e a NVDA tem 2ª fonte (Yahoo/TheStreet, +0,7%). GOOGL: fechamento da classe A NÃO localizado, mantido 289,42 de 23/12 (GOOG, classe C, 289,20, +1,3%); valor de mercado da Alphabet subestimado neste dia. Índices (Company Chronicle/Yahoo): S&P 500 7.430,93 (+0,71%), Dow 50.539,15 (+0,86%), Nasdaq 25.187,15 (+0,63%). Sem CDS novo adotado."
   }
  ]
 }
