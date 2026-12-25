@@ -106,6 +106,7 @@ td.num { text-align: right; }
 tr.dim th, tr.dim td { color: var(--muted); }
 
 .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 480px) { .chip { white-space: normal; } }
 .chip-fresh { color: var(--fresh-fg); background: var(--fresh-bg); }
 .chip-aging { color: var(--aging-fg); background: var(--aging-bg); }
 .chip-stale { color: var(--stale-fg); background: var(--stale-bg); }
