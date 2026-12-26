@@ -22,7 +22,7 @@ def base():
 
 def _delta(d, **extra):
     delta = {"tradeDate": "2099-01-01", "today": "2099-01-02",
-             "prices": {c["ticker"]: c["price"] for c in d["companies"]}, "cdsLog": "teste", "snapshotNote": "teste"}
+             "prices": {c["ticker"]: c["price"] for c in d["companies"]}, "flat": list(C.TICKERS), "cdsLog": "teste", "snapshotNote": "teste"}
     delta.update(extra)
     return delta
 

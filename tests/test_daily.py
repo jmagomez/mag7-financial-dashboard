@@ -1,5 +1,6 @@
 """src/daily.py::apply — a parte numérica determinística (market cap = preço × ações reportadas, pesos, cdsLog)."""
 import copy
+import re
 
 import pytest
 
@@ -52,7 +53,7 @@ def test_nota_de_precos_descreve_o_novo_metodo_e_e_idempotente(base):
     note = nd["meta"]["priceNote"]
     assert "ações em circulação da capa do último 10-Q/10-K" in note and "implícita" not in note and "Difere até" not in note
     assert "preço de 01/01 ×" in note
-    nd2, _ = daily.apply(nd, ns, _delta(nd, 1.0, trade="2099-01-03", today="2099-01-04"))
+    nd2, _ = daily.apply(nd, ns, _delta(nd, 1.02, trade="2099-01-03", today="2099-01-04"))
     n2 = nd2["meta"]["priceNote"]
     assert n2.count("Market cap = ") == 1 and "preço de 03/01 ×" in n2
 
@@ -100,3 +101,51 @@ def test_cds_so_muda_quando_ha_cotacao_nova(base):
     after = {c["ticker"]: c["cds"] for c in nd["companies"]}
     assert after["META"] == 125 and nd["meta"]["cdsAsOf"]["META"] == "2026-11-09"
     assert {k: v for k, v in after.items() if k != "META"} == {k: v for k, v in before.items() if k != "META"}
+
+
+def test_nota_de_precos_nao_acumula_a_frase_dos_agregadores(base):
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    frase = " Pode diferir dos market caps de agregadores, que usam outras contagens de ações."
+    d["meta"]["priceNote"] += frase * 3
+    nd, _ = daily.apply(d, s, _delta(d))
+    assert nd["meta"]["priceNote"].count(frase.strip()) == 1
+
+
+def test_fontes_da_nota_com_parenteses_sao_trocadas_por_inteiro(base):
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    d["meta"]["priceNote"] = re.sub(r"\(fontes: .*?\)(?= — cap)", "(fontes: A (16h37 ET); B)", d["meta"]["priceNote"])
+    nd, _ = daily.apply(d, s, {**_delta(d), "priceSourceShort": "C"})
+    assert "(fontes: C) — cap total" in nd["meta"]["priceNote"]
+
+
+def test_preco_repetido_sem_declarar_e_recusado(base):
+    """24/12/2026: o preço da Alphabet foi repetido e o painel publicou 0,00%."""
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    delta = _delta(d)
+    delta["prices"]["GOOGL"] = s["snapshots"][-1]["prices"]["GOOGL"]
+    with pytest.raises(SystemExit, match="GOOGL"):
+        daily.apply(copy.deepcopy(d), copy.deepcopy(s), delta)
+    _, repetido = daily.apply(copy.deepcopy(d), copy.deepcopy(s), {**delta, "carried": ["GOOGL"]})
+    assert repetido["snapshots"][-1]["carried"] == ["GOOGL"]
+    assert '"carried": ["GOOGL"]' in daily.dump_snaps(repetido)
+    _, igual = daily.apply(copy.deepcopy(d), copy.deepcopy(s), {**delta, "flat": ["GOOGL"]})
+    assert "carried" not in igual["snapshots"][-1]
+
+
+def test_carried_exige_o_preco_do_pregao_anterior(base):
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    with pytest.raises(SystemExit, match="carried exige"):
+        daily.apply(d, s, {**_delta(d), "carried": ["AAPL"]})
+
+
+def test_email_nao_mostra_zero_para_preco_repetido():
+    import send_email as S
+    d = C.load_data()
+    snaps = copy.deepcopy(C.load("history/snapshots.json")["snapshots"])
+    snaps[-1]["prices"]["GOOGL"] = snaps[-2]["prices"]["GOOGL"]
+    def linha(ss):
+        html = S.build(copy.deepcopy(d), ss)[2]
+        return html[html.index("Alphabet <span"):][:700]
+    assert "0,0%" in linha(snaps)
+    snaps[-1]["carried"] = ["GOOGL"]
+    assert "0,0%" not in linha(snaps) and "n/d" in linha(snaps)

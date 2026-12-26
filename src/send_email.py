@@ -111,7 +111,9 @@ def build(d, snaps):
     if p0 and p1:
         for c in comps:
             t = c["ticker"]
-            price_rows[t] = chg(p0["prices"].get(t), p1["prices"].get(t))
+            # preço repetido por falta de fechamento não é variação zero, nem serve de base no dia seguinte
+            repeated = t in (*p0.get("carried", ()), *p1.get("carried", ()))
+            price_rows[t] = None if repeated else chg(p0["prices"].get(t), p1["prices"].get(t))
     if c0 and c1:
         for t in list(c1["cds"]):
             a, b = c0["cds"].get(t), c1["cds"].get(t)

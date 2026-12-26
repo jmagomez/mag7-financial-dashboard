@@ -15,6 +15,8 @@ export interface Snapshot {
   cds: Record<string, number | null>;
   /** Preços de fechamento por ticker; ausente em snapshots antigos. */
   prices: Record<string, number | null> | null;
+  /** Tickers com o preço do pregão anterior repetido (fechamento do dia não localizado). */
+  carried?: string[];
   /** Qualidade dos dados do dia (gravada por daily.py); ausente em snapshots antigos ou malformada. */
   quality?: Quality;
 }
@@ -36,10 +38,11 @@ export function parseSnapshots(raw: unknown): Snapshot[] {
   const out: Snapshot[] = [];
   for (const e of list) {
     if (typeof e !== "object" || e === null) continue;
-    const { date, cds, prices, quality } = e as { date?: unknown; cds?: unknown; prices?: unknown; quality?: unknown };
+    const { date, cds, prices, quality, carried } = e as { date?: unknown; cds?: unknown; prices?: unknown; quality?: unknown; carried?: unknown };
     if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const q = parseQuality(quality);
-    out.push({ date, cds: numRow(cds) ?? {}, prices: numRow(prices), ...(q ? { quality: q } : {}) });
+    const rep = Array.isArray(carried) ? carried.filter((t): t is string => typeof t === "string") : [];
+    out.push({ date, cds: numRow(cds) ?? {}, prices: numRow(prices), ...(rep.length ? { carried: rep } : {}), ...(q ? { quality: q } : {}) });
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

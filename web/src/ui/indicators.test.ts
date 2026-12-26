@@ -68,8 +68,26 @@ test("Δ vs. pregão anterior: usa o penúltimo snapshot com preços quando o ú
   const atrasado = priceDeltas(rows, snaps, "2026-11-09"); // snapshot atrasado → compara com o último
   assert.equal(atrasado.from, "2026-11-05");
   assert.equal(atrasado.byTicker.B, null); // sem preço de B nesse dia
-  assert.deepEqual(priceDeltas(rows, null, "2026-11-05"), { from: null, byTicker: { A: null, B: null } });
+  assert.deepEqual(priceDeltas(rows, null, "2026-11-05"), { from: null, byTicker: { A: null, B: null }, carried: [] });
   assert.equal(priceDeltas(rows, snaps.slice(0, 1), "2026-11-05").from, null); // um só snapshot: sem referência
+});
+
+test("priceDeltas: preço repetido não vira 0% no dia nem base no pregão seguinte", () => {
+  const snaps = parseSnapshots({
+    snapshots: [
+      { date: "2026-12-23", prices: { A: 100, B: 50 } },
+      { date: "2026-12-24", prices: { A: 100, B: 55 }, carried: ["A"] },
+      { date: "2026-12-28", prices: { A: 103, B: 55 } },
+    ],
+  });
+  const dia = priceDeltas([row("A"), row("B", { price: 55 })], snaps.slice(0, 2), "2026-12-24");
+  assert.equal(dia.byTicker.A, null);
+  assert.deepEqual(dia.carried, ["A"]);
+  assert.ok(Math.abs((dia.byTicker.B as number) - 10) < 1e-9);
+  const seguinte = priceDeltas([row("A", { price: 103 }), row("B", { price: 55 })], snaps, "2026-12-28");
+  assert.equal(seguinte.byTicker.A, null);
+  assert.equal(seguinte.byTicker.B, 0); // zero de verdade continua zero
+  assert.deepEqual(seguinte.carried, []);
 });
 
 const daily = {
@@ -108,6 +126,14 @@ test("tabela: cabeçalhos ordenáveis com aria-sort, sinal explícito, LPA ajust
   const anual = toHtml(comparisonTable(parseRoute("#ind"), m));
   assert.ok(anual.includes("-3,5%") && anual.includes("$1,50") && anual.includes("$10,50"));
   assert.ok(!toHtml(comparisonTable(parseRoute("#ind"), buildModel(daily, fund, null))).includes("Δ vs."));
+});
+
+test("tabela: preço repetido aparece marcado e explicado", () => {
+  const raw = { snapshots: [snapsRaw.snapshots[0], { date: "2026-11-06", prices: { AAA: 10.5 }, carried: ["AAA"] }] };
+  const html = toHtml(comparisonTable(parseRoute("#ind"), buildModel(daily, fund, raw)));
+  assert.ok(html.includes("$10,50 †") && html.includes("† AAA: fechamento do dia não localizado"));
+  assert.ok(!html.includes("+5,00%"));
+  assert.ok(!toHtml(comparisonTable(parseRoute("#ind"), buildModel(daily, fund, snapsRaw))).includes("†"));
 });
 
 test("tabela, KPIs e seletor: texto injetado é escapado e o período aparece no controle", () => {

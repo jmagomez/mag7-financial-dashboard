@@ -16,6 +16,8 @@ delta.json (campos opcionais exceto tradeDate e prices):
   "today": "2026-10-23",                        # meta.generated (padrão: hoje em America/Sao_Paulo)
   "prices": {"AAPL": 348.22, ... 7 tickers},    # fechamento
   "cds": {"META": {"bps": 115, "asOf": "2026-10-22"}, "ORCL": {...}},   # SÓ cotações novas e confiáveis
+  "carried": ["GOOGL"],                        # preço REPETIDO do pregão anterior: fechamento do dia não localizado
+  "flat": ["MSFT"],                            # preço igual ao anterior, mas conferido: a ação fechou mesmo assim
   "snapshotNote": "texto curto com fontes",
   "cdsLog": "texto da checagem (a numeração 'Nª checagem:' é automática)",
   "dailyBrief": {...}, "audit": [...], "catalysts": [...], "cdsNote": "texto completo (opcional)",
@@ -42,6 +44,33 @@ MCAP_NOTE = ("Market cap = preço de {day} × ações em circulação da capa do
              "e Nvidia com a capa arredondada a 0,1 bi, ±0,2%); peso = market cap ÷ total. Pode diferir dos market caps de agregadores, que usam outras contagens de ações.")
 
 
+# Uma ocorrência ou várias: a frase final se acumulava, uma por execução (6 vezes em 25/12/2026).
+MCAP_NOTE_RE = (r"Market cap = [^;]*; peso = market cap ÷ total\."
+                r"( Difere até ~[\d,]+% dos market caps arredondados das fontes \(ex\.: Nvidia\)\.)?"
+                r"( Pode diferir dos market caps de agregadores, que usam outras contagens de ações\.)*")
+
+
+def check_repeated(px, snaps, trade, carried, flat):
+    """Recusa preço idêntico ao do pregão anterior que não foi declarado.
+
+    Em 24/12/2026 o fechamento da Alphabet não foi localizado, o de 23/12 foi mantido e o painel publicou
+    "0,00%" (a ação subiu 1,21%). Repetir é permitido; repetir sem dizer, não.
+    """
+    unknown = [t for t in [*carried, *flat] if t not in C.TICKERS]
+    if unknown:
+        raise SystemExit(f"carried/flat com ticker desconhecido: {unknown}")
+    prev = next((s for s in reversed(snaps) if s.get("prices") and s["date"] < trade), None)
+    if prev is None:
+        return
+    wrong = [t for t in carried if px[t] != prev["prices"].get(t)]
+    if wrong:
+        raise SystemExit(f"carried exige o preço do pregão anterior ({prev['date']}): {wrong}")
+    same = [t for t in C.TICKERS if px[t] == prev["prices"].get(t) and t not in carried and t not in flat]
+    if same:
+        raise SystemExit(f"preço igual ao de {prev['date']}: {same}. Busque o fechamento em stockanalysis.com/stocks/<ticker>/history/; "
+                         "sem ele, declare \"carried\"; se a ação fechou mesmo nesse preço, declare \"flat\"")
+
+
 def br(iso):
     return "/".join(reversed(iso.split("-")))
 
@@ -61,6 +90,8 @@ def dump_snaps(doc):
         for k in ("prices", "marketCapB", "cds"):
             if k in s:
                 body.append(f'   "{k}": {one(s[k])}')
+        if s.get("carried"):
+            body.append(f'   "carried": {one(s["carried"])}')
         if s.get("quality"):
             body.append(f'   "quality": {one(s["quality"])}')
         if s.get("note"):
@@ -131,6 +162,8 @@ def apply(d, snaps, delta, fund=None):
         raise SystemExit(f"prices sem: {missing}")
     if trade > today:
         raise SystemExit("tradeDate no futuro")
+    carried = delta.get("carried") or []
+    check_repeated(px, snaps["snapshots"], trade, carried, delta.get("flat") or [])
 
     # market cap = preço × ações reportadas (milhões ÷ 1000 = bilhões); peso = cap ÷ total.
     # Alphabet e Meta: todas as classes ao preço da ação cotada (a classe B não tem cotação própria).
@@ -159,6 +192,8 @@ def apply(d, snaps, delta, fund=None):
 
     # snapshot do dia (substitui o do mesmo dia; ordem cronológica)
     snap = {"date": trade, "prices": px, "marketCapB": caps, "cds": levels}
+    if carried:
+        snap["carried"] = sorted(carried)
     prev = next((x for x in snaps["snapshots"] if x["date"] == trade), {})
     if delta.get("snapshotNote") or prev.get("note"):
         snap["note"] = delta.get("snapshotNote") or prev["note"]
@@ -182,9 +217,9 @@ def apply(d, snaps, delta, fund=None):
     note = m["priceNote"]
     note = re.sub(r"fechamento de \d{2}/\d{2}/\d{4}", f"fechamento de {br(trade)}", note, count=1)
     note = re.sub(r"cap total do grupo US\$ [\d.,]+ tri", "cap total do grupo US$ " + f"{total/1000:.2f}".replace(".", ",") + " tri", note, count=1)
-    note = re.sub(r"Market cap = [^;]*; peso = market cap ÷ total\.( Difere até ~[\d,]+% dos market caps arredondados das fontes \(ex\.: Nvidia\)\.)?", MCAP_NOTE.format(day=br(trade)[:5]), note, count=1)
+    note = re.sub(MCAP_NOTE_RE, MCAP_NOTE.format(day=br(trade)[:5]), note, count=1)
     if delta.get("priceSourceShort"):
-        note = re.sub(r"\(fontes: [^)]*\)", f"(fontes: {delta['priceSourceShort']})", note, count=1)
+        note = re.sub(r"\(fontes: .*?\)(?= — cap total)", f"(fontes: {delta['priceSourceShort']})", note, count=1)
     m["priceNote"] = note
     ps = d.setdefault("priceSource", {"label": "", "url": ""})
     if delta.get("priceSource"):
