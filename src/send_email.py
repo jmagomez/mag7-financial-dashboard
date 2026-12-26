@@ -89,6 +89,19 @@ def chg(a, b):
     return None if a in (None, 0) or b is None else (b / a - 1) * 100
 
 
+def dbr(iso):
+    """"2026-12-25" vira "25/12/2026"; o que não é data volta como veio."""
+    p = str(iso or "").split("-")
+    return "/".join(reversed(p)) if len(p) == 3 else str(iso or "")
+
+
+def cut(text, limit=80):
+    """Corta em palavra inteira. O corte seco deixava "Nvidia sobe 4," no assunto."""
+    if len(text) <= limit:
+        return text
+    return text[:limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:—") + "…"
+
+
 def build(d, snaps):
     m, comps, der = d["meta"], d["companies"], d.get("derived", {})
     gen = m.get("generated", "")
@@ -195,7 +208,7 @@ def build(d, snaps):
     if brief:
         lis = "".join(f"<li style='margin:0 0 6px'>{esc(b)}</li>" for b in brief.get("bullets", []))
         src = " · ".join(f"<a href='{esc(s['url'])}' style='color:#4a5bd6'>{esc(s['label'])}</a>" for s in brief.get("sources", []))
-        brief_html = (f"<h3 style='margin:18px 0 6px'>Briefing de {esc(brief.get('date',''))}</h3>"
+        brief_html = (f"<h3 style='margin:18px 0 6px'>Briefing de {esc(dbr(brief.get('date')))}</h3>"
                       f"<p style='margin:0 0 8px;font-weight:600'>{esc(brief.get('headline',''))}</p>"
                       f"<ul style='margin:0 0 6px;padding-left:20px;font-size:13px'>{lis}</ul>"
                       f"<p style='font-size:11.5px;color:#777;margin:0'>Fontes: {src}</p>")
@@ -235,7 +248,7 @@ def build(d, snaps):
     html = (
         '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;max-width:760px">'
         '<h2 style="margin:0 0 4px">Magnificent 7 — Briefing diário</h2>'
-        f'<p style="color:#555;margin:0 0 14px">Dados de {esc(gen)} · preços de {esc(m.get("marketSnapshot",""))}</p>'
+        f'<p style="color:#555;margin:0 0 14px">Dados de {esc(dbr(gen))} · preços de {esc(dbr(m.get("marketSnapshot")))}</p>'
         + alert_html
         + f'<p style="margin:0 0 6px"><a href="{URL}" style="background:#6c7cff;color:#fff;padding:10px 18px;border-radius:10px;'
           'text-decoration:none;font-weight:600;display:inline-block">Abrir dashboard</a></p>'
@@ -247,7 +260,7 @@ def build(d, snaps):
           'P/E, FCF yield e caixa líquido recalculados do data.json. Conteúdo informativo, sem recomendação de investimento. '
           f'<a href="{REPO}" style="color:#999">Repositório</a></p></div>')
 
-    lines = [f"Magnificent 7 - Briefing diário ({gen})", URL]
+    lines = [f"Magnificent 7 - Briefing diário ({dbr(gen)})", URL]
     if breaches:
         lines.append("ALERTA: " + ", ".join(f"{t} {v:g} bps" for t, v in breaches))
     if brief:
@@ -260,7 +273,7 @@ def build(d, snaps):
 
     prefix = "⚠️ ALERTA — " if breaches else ""
     head = brief.get("headline") if brief else ""
-    subject = f"{prefix}Mag 7 · {gen}" + (f" — {head[:80]}" if head else "")
+    subject = f"{prefix}Mag 7 · {dbr(gen)}" + (f" — {cut(head)}" if head else "")
     return subject, text, html, bool(breaches)
 
 
