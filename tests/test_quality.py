@@ -26,7 +26,7 @@ def test_cds_quality_sem_dado_e_none():
 
 def _apply():
     d, snaps, fund = C.load("data.json"), C.load("history/snapshots.json"), C.load("fundamentals.json")
-    delta = {"tradeDate": "2099-01-01", "today": "2099-01-01", "prices": {c["ticker"]: c["price"] for c in d["companies"]}, "snapshotNote": "x"}
+    delta = {"tradeDate": "2099-01-01", "today": "2099-01-01", "prices": {c["ticker"]: c["price"] for c in d["companies"]}, "flat": list(C.TICKERS), "snapshotNote": "x"}
     return daily.apply(copy.deepcopy(d), copy.deepcopy(snaps), delta, fund), snaps
 
 
