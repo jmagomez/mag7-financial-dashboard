@@ -79,17 +79,19 @@ export function sortRows(rows: readonly IndRow[], key: SortKey, dir: 1 | -1, per
 /**
  * Variação do preço contra o pregão anterior registrado nos snapshots. Referência: o último snapshot com preços; se ele
  * já é do dia do preço atual (>= marketSnapshot), compara com o anterior; senão (snapshot atrasado) compara com ele mesmo.
+ * Preço repetido por falta de fechamento (`carried`) não é variação de 0%: sai sem variação, no dia e no pregão seguinte.
  */
-export function priceDeltas(rows: readonly IndRow[], snaps: readonly Snapshot[] | null, marketSnapshot: string): { from: string | null; byTicker: Record<string, number | null> } {
+export function priceDeltas(rows: readonly IndRow[], snaps: readonly Snapshot[] | null, marketSnapshot: string): { from: string | null; byTicker: Record<string, number | null>; carried: string[] } {
   const withPrices = (snaps ?? []).filter((s) => s.prices !== null);
   const last = withPrices[withPrices.length - 1];
   const prev = withPrices.length > 1 && last ? (last.date >= marketSnapshot ? (withPrices[withPrices.length - 2] as Snapshot) : last) : null;
+  const carried = last && last.date >= marketSnapshot ? (last.carried ?? []) : [];
   const byTicker: Record<string, number | null> = {};
   for (const r of rows) {
     const p0 = prev?.prices?.[r.ticker];
-    byTicker[r.ticker] = p0 ? (r.price / p0 - 1) * 100 : null;
+    byTicker[r.ticker] = p0 && !carried.includes(r.ticker) && !prev?.carried?.includes(r.ticker) ? (r.price / p0 - 1) * 100 : null;
   }
-  return { from: prev ? prev.date : null, byTicker };
+  return { from: prev ? prev.date : null, byTicker, carried };
 }
 
 /** Regra dos 40 = crescimento de receita (%) + margem de FCF (%), uma casa decimal (mesma conta do painel atual). null sem os três dados ou com receita ≤ 0. */

@@ -99,7 +99,7 @@ export function comparisonTable(route: Route, m: ViewModel): VNode {
       h("td", { class: "num" }, p.netMargin === undefined ? dash : `${fmtNum(p.netMargin, 1)}%`),
       h("td", { class: "num" }, eps),
       h("td", { class: "num" }, fmtNum(r.marketCapB, 0)),
-      h("td", { class: "num" }, `$${fmtNum(r.price, 2)}`),
+      h("td", { class: "num" }, `$${fmtNum(r.price, 2)}${delta.carried.includes(r.ticker) ? " †" : ""}`),
       h("td", { class: `num ${tone(dd)}` }, signed(dd, 2, "%")),
     );
   });
@@ -123,6 +123,7 @@ export function comparisonTable(route: Route, m: ViewModel): VNode {
       "ul",
       { class: "notes" },
       ...rows.map((r) => h("li", {}, h("b", {}, r.ticker), ` · ${r[period].period ?? ""}: ${r[period].note ?? ""}`)),
+      ...(delta.carried.length ? [h("li", {}, `† ${delta.carried.join(", ")}: fechamento do dia não localizado; preço do pregão anterior.`)] : []),
       h("li", {}, ...TABLE_NOTE),
     ),
   );
