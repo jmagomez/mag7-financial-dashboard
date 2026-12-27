@@ -40,8 +40,8 @@ Botão **Exportar dados (CSV)** gera um arquivo com todas as métricas, inclusiv
 | `src/validate.py` | Validador de `data.json` + `fundamentals.json` e snapshots (erros de estrutura e de consistência com o snapshot e entre rótulos trimestrais; avisos de dado velho, trimestre defasado nos textos fixos de `web/src/ui/` e sigla fora do glossário). |
 | `src/send_email.py` | E-mail executivo diário (SMTP). Pula `[skip-email]` e aplica a trava diária. `--dry-run` gera `preview.html`. |
 | `.github/workflows/enviar-dashboard.yml` | Action existente: executa `src/send_email.py` em push que altere `data.json`. |
-| `.github/workflows/validate.yml` | CI: validação + dry-run do e-mail em todo push/PR. |
-| `.github/workflows/ci.yml` | CI completo em todo push/PR: **Dados + Python** (`ruff`, `validate.py`, `pytest`, dry-run do e-mail), **Web** (tipos, 172 testes, build) e **E2E** (Playwright + axe) com Lighthouse. Um commit de dados da rotina diária também passa por ele. |
+| `.github/workflows/validate.yml` | Validação + dry-run do e-mail em push na `main` (alarme rápido dos commits de dado). |
+| `.github/workflows/ci.yml` | CI completo em todo PR e em push na `main`: **Dados + Python** (`ruff`, `validate.py`, `pytest`, dry-run do e-mail), **Web** (tipos, testes, build) e **E2E** (Playwright + axe) com Lighthouse. Um commit de dados da rotina diária também passa por ele. |
 | `.github/workflows/pages.yml` | Publica `web/` e os JSONs no GitHub Pages quando `web/`, `data.json`, `fundamentals.json`, `glossary.json` ou `history/` mudam em `main`. |
 
 ### `fundamentals.json` → bloco `derived` (fonte única auditável)
