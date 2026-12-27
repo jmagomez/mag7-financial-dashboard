@@ -84,7 +84,7 @@ test("métricas: receita, lucro e FCF usam os rótulos certos", () => {
   const m = buildModel(a.d, a.f);
   assert.deepEqual(historySpec(m, "fcf").periods, ["A", "B", "C"]);
   assert.deepEqual(historySpec(m, "rev").periods, ["T1", "T2", "T3", "T4"]);
-  assert.ok(historySpec(m, "rev").summary.includes("Maior valor em T4: AAA, 40,0 US$ bi"));
+  assert.ok(historySpec(m, "rev").summary.includes("Maior valor em T4: AAA, US$ 40,0 bi"));
 });
 
 test("LineFrame: resumo, SVG rotulado, uma linha por empresa e tabela completa; ticker malicioso escapado", () => {

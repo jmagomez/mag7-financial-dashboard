@@ -38,3 +38,11 @@ test("cabeçalho traz o chip de preços e o de resultados trimestrais", () => {
   assert.ok(html.includes("preços de 06/11"));
   assert.ok(html.includes("atenção · resultados de Q2 2026 · 132 d após o fim do trimestre")); // 30/06 → 09/11
 });
+
+test("etiqueta de preços envelhece com a data do leitor quando a rotina para", () => {
+  const html = (today?: string) => toHtml(appView({ status: "ready", model: buildModel(daily, fund) }, parseRoute("#ind"), today));
+  assert.ok(html().includes("atual · preços de 06/11 · 1 pregão desde então"));
+  assert.ok(html("2026-11-06").includes("1 pregão desde então")); // relógio atrasado: vale a data do arquivo
+  assert.ok(html("2026-11-11").includes("atenção · preços de 06/11 · 3 pregões desde então"));
+  assert.ok(html("2026-11-20").includes("defasado · preços de 06/11 · 10 pregões desde então"));
+});

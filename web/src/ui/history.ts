@@ -1,4 +1,4 @@
-import { fmtNum } from "../lib/format.ts";
+import { fmtUnit } from "../lib/format.ts";
 import { marginSeries } from "../lib/history.ts";
 import type { HistMetric } from "../lib/router.ts";
 import type { LineSpec, Series } from "./line-frame.ts";
@@ -21,7 +21,7 @@ export function historySpec(m: ViewModel, metric: HistMetric): LineSpec {
   const range = periods.length ? `${periods[0]} a ${periods[last]}` : "";
   const unit = pct ? "%" : "US$ bilhões";
   const summary = lead
-    ? `Maior valor em ${periods[last]}: ${lead.l}, ${fmtNum(lead.v, 1)}${pct ? "%" : " US$ bi"}. ${series.length} empresas, ${periods.length} períodos.${metric === "ni" || metric === "margin" ? " Leia as notas abaixo: itens pontuais distorcem alguns trimestres." : ""}`
+    ? `Maior valor em ${periods[last]}: ${lead.l}, ${fmtUnit(lead.v, 1, pct ? "%" : "US$ bi")}. ${series.length} empresas, ${periods.length} períodos.${metric === "ni" || metric === "margin" ? " Leia as notas abaixo: itens pontuais distorcem alguns trimestres." : ""}`
     : "Sem dados válidos.";
   return {
     id: `h-${metric}`,

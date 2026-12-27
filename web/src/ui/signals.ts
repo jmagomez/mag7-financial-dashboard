@@ -23,7 +23,7 @@ export function signalsBlock(m: ViewModel): VNode {
         ),
       ),
     ),
-    h("p", { class: "sub" }, "Sinais calculados automaticamente a partir do data.json — sem texto editorial; mudam quando os dados mudam."),
+    h("p", { class: "sub" }, "Sinais calculados automaticamente a partir dos dados, sem texto editorial: mudam quando os dados mudam."),
   );
 }
 
@@ -55,7 +55,7 @@ export function auditBlock(m: ViewModel): VNode | null {
   return h(
     "details",
     { class: "card" },
-    h("summary", {}, `Auditoria crítica dos dados · ${altas} alta(s) de ${rows.length}`),
+    h("summary", {}, `Auditoria crítica dos dados · ${altas} de ${rows.length} com severidade alta`),
     h(
       "div",
       { class: "tw" },

@@ -38,6 +38,6 @@ export function datasBlock(m: ViewModel): VNode | null {
         ),
       ),
     ),
-    h("p", { class: "sub" }, "Data = fim do período a que o número se refere (ou do snapshot de preços, no EBITDA implícito). Nível: primária = emissor, bolsa ou SEC; derivada = calculada ou estimada a partir de outros valores. Sem a linha de uma empresa, o dado não foi confirmado."),
+    h("p", { class: "sub" }, "Data = fim do período a que o número se refere (ou do preço usado, no P/E e no LPA projetados). Nível: primária = emissor, bolsa ou SEC; derivada = calculada ou estimada a partir de outros valores. Sem a linha de uma empresa, o dado não foi confirmado."),
   );
 }
