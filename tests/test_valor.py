@@ -60,7 +60,8 @@ def test_merge_entrega_formato_antigo_mesmo_com_v2():
     assert json.dumps(common.merge(d, f)["derived"], sort_keys=True) == json.dumps(base, sort_keys=True)
 
 
-BLOCOS_V2 = {"fcfTTM": None, "oneOffTTM": "derived", "ebitdaImplB": "derived", "fwdPE": "secondary", "fwdEPS": "derived"}
+BLOCOS_V2 = {"fcfTTM": None, "oneOffTTM": "derived", "ebitdaImplB": "derived", "fwdPE": "secondary", "fwdEPS": "derived",
+             "ocfTTM": "secondary", "capexTTM": "secondary"}
 
 
 @pytest.mark.parametrize("blk,tier", BLOCOS_V2.items())

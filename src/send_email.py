@@ -176,12 +176,12 @@ def build(d, snaps):
         stale = a is not None and a > 30
         ctbl += ("<tr>" + td(f"{esc(r[1])} <span style='color:#888'>{r[0]}</span>", True)
                  + td(fmt(r[8]) if r[8] is not None else "n/d", color="#b3261e" if (r[8] or 0) > CDS_ALERT else None)
-                 + td("—" if a is None else (asof[r[0]] + (" ⚠" if stale else "")), color="#a15c00" if stale else None)
+                 + td("—" if a is None else (dbr(asof[r[0]]) + (" ⚠" if stale else "")), color="#a15c00" if stale else None)
                  + td("n/d" if r[10] is None else "~" + fmt(r[10], 1, "%")) + "</tr>")
     for rf in refs:
         a = age(rf["ticker"])
         ctbl += ("<tr>" + td(f"{esc(rf['name'])} <span style='color:#888'>{rf['ticker']} (ref.)</span>", True)
-                 + td(fmt(rf.get("cds"))) + td("—" if a is None else asof[rf["ticker"]]) + td("~" + fmt(pd5(rf.get("cds")), 1, "%")) + "</tr>")
+                 + td(fmt(rf.get("cds"))) + td("—" if a is None else dbr(asof[rf["ticker"]])) + td("~" + fmt(pd5(rf.get("cds")), 1, "%")) + "</tr>")
     ctbl += "</tbody></table>"
 
     # qualidade dos dados (mesma medida do rodapé do painel): nível dos preços e idade dos CDS das Mag 7 na data do envio

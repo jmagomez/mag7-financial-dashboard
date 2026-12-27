@@ -5,7 +5,7 @@
 import type { Derived } from "../types.ts";
 
 /** Blocos com um número por empresa (mesma lista de SCALAR_DERIVED em src/common.py). */
-export const SCALAR_DERIVED = ["fcfTTM", "fwdPE", "ebitdaImplB", "fwdEPS", "oneOffTTM"] as const;
+export const SCALAR_DERIVED = ["fcfTTM", "fwdPE", "ebitdaImplB", "fwdEPS", "oneOffTTM", "dividendPS", "ocfTTM", "capexTTM"] as const;
 
 /** Número de um campo v2: o `value` do objeto; qualquer outra coisa (inclusive número solto) → undefined. */
 export function valueOf(x: unknown): number | undefined {

@@ -63,7 +63,7 @@ export function valuationTable(route: Route, m: ViewModel): VNode {
       h("td", { class: "num" }, fmtNum(c.marketCapB, 0)),
       h("td", { class: "num" }, x(v.pe, 1)),
       h("td", { class: "num" }, v.peCore === null ? dash : `~${fmtNum(v.peCore, 1)}x`),
-      h("td", { class: "num" }, x(v.peFwd, 0)),
+      h("td", { class: "num" }, x(v.peFwd, 1)),
       h("td", { class: "num" }, x(v.evEbitda, 1)),
       h("td", { class: "num" }, div),
       h("td", { class: `num ${tone(v.fcfYield)}` }, pct(v.fcfYield, 1)),

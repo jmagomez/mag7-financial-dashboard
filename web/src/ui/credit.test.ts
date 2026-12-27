@@ -110,6 +110,13 @@ test("CapEx por ano usa os rótulos fiscais; CapEx÷OCF cita o limiar de 80%", (
   assert.ok(capexOcfChart(m).summary.includes("80%"));
 });
 
+test("intensidade em 12 meses: CapEx TTM ÷ receita dos 4 últimos trimestres; sem o CapEx da empresa, n/d", () => {
+  const f = (capexTTM: object) => ({ ...fund, companies: fund.companies.map((c) => ({ ...c, revHistory: [50, 50, 50, 50], niHistory: [1, 1, 1, 1] })), derived: { ...fund.derived, capexTTM } }) as unknown as FundamentalsFile;
+  assert.equal(buildModel(daily, f({ AAA: { value: 60 } })).capexIntensity.AAA, 30);
+  assert.equal(buildModel(daily, f({})).capexIntensity.AAA, null);
+  assert.equal(buildModel(daily, fund).capexIntensity.AAA, 20); // sem o bloco: ano fiscal
+});
+
 test("ratings, log, notas e fontes: texto injetado é escapado e só https vira link", () => {
   const m = buildModel(daily, fund, SNAPS);
   const html = toHtml(ratingsTable(m)) + toHtml(cdsLogBlock(m)) + toHtml(footerBlock(m));

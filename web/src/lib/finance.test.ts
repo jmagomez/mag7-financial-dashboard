@@ -81,6 +81,15 @@ describe("paridade com o dashboard em produção (index.html é o oráculo)", ()
   }
 });
 
+describe("CapEx ÷ caixa operacional em 12 meses", () => {
+  const c = { ticker: "AMZN", price: 10, marketCapB: 100, cds: null, revHistory: [1], niHistory: [1], fcfAnnual: [60], capex: [40], valuation: {} } as CompanyInput;
+  const d = { balanceQ2_2026: {}, fcfTTM: {}, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} } as Derived;
+  const razao = (extra: Partial<Derived>) => deriveAll([c], { ...d, ...extra }).AMZN.capexOcf;
+  it("usa os blocos TTM e passa de 100% quando o CapEx supera o caixa", () => assert.equal(razao({ ocfTTM: { AMZN: 100 }, capexTTM: { AMZN: 125 } }), 125));
+  it("empresa fora dos blocos vira n/d, sem misturar com o ano fiscal", () => assert.equal(razao({ ocfTTM: {}, capexTTM: {} }), null));
+  it("sem os blocos, último ano fiscal (paridade)", () => assert.equal(razao({}), 40));
+});
+
 describe("mergeCompanies (data.json + fundamentals.json vivos)", () => {
   it("junta as 7 empresas e recusa ticker sem par", () => {
     const daily = readJson<DailyFile>("data.json");

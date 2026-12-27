@@ -1,6 +1,6 @@
 /** Cálculos da aba Crédito & CapEx que não pertencem ao núcleo financeiro: intensidade de CapEx e leitura dos snapshots. */
 
-/** CapEx do último ano ÷ receita do mesmo ano, em %, 1 casa (mesma fórmula do painel atual). null se faltar receita válida. */
+/** Último CapEx da lista ÷ receita do mesmo período (12 meses ou ano fiscal), em %, 1 casa. null se faltar receita válida. */
 export function capexIntensity(capex: readonly number[], revenueB: number | undefined): number | null {
   const last = capex[capex.length - 1];
   if (last === undefined || !Number.isFinite(last)) return null;

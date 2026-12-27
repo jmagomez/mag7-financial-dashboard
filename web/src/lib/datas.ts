@@ -18,11 +18,14 @@ export interface DateRow {
 /** Blocos migrados e seus rótulos, na ordem de exibição. */
 export const V2_BLOCKS: readonly (readonly [string, string])[] = [
   ["fcfTTM", "FCF dos últimos 12 meses"],
+  ["ocfTTM", "Fluxo de caixa operacional, 12 meses"],
+  ["capexTTM", "CapEx, 12 meses"],
   ["oneOffTTM", "Itens não recorrentes (ajuste do P/E core)"],
   ["ebitdaImplB", "EBITDA implícito"],
   ["balanceQ2_2026", "Caixa e dívida financiada"],
   ["fwdPE", "P/E forward (consenso)"],
   ["fwdEPS", "LPA forward implícito"],
+  ["dividendPS", "Dividendo anualizado por ação"],
 ];
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

@@ -1,4 +1,5 @@
 /** Lógica da aba Indicadores (KPIs agregados, ordenação e variação de preço), portada do painel atual (index.html). */
+import { trailing } from "./finance.ts";
 import { fmtNum } from "./format.ts";
 import type { Period, SortKey } from "./router.ts";
 import type { Snapshot } from "./credit.ts";
@@ -94,7 +95,21 @@ export function priceDeltas(rows: readonly IndRow[], snaps: readonly Snapshot[] 
   return { from: prev ? prev.date : null, byTicker, carried };
 }
 
-/** Regra dos 40 = crescimento de receita (%) + margem de FCF (%), uma casa decimal (mesma conta do painel atual). null sem os três dados ou com receita ≤ 0. */
+/** Crescimento da receita dos últimos 4 trimestres contra os 4 anteriores, em %. null com menos de 8 trimestres ou base ≤ 0. */
+export function growthTtm(rev: readonly number[]): number | null {
+  const now = trailing(rev);
+  const before = trailing(rev.slice(0, -4));
+  if (now === null || before === null || !(before > 0)) return null;
+  return (now / before - 1) * 100;
+}
+
+/** Dividend yield em %, 2 casas: dividendo anualizado por ação ÷ preço do dia. null sem dividendo ou sem preço válido. */
+export function dividendYield(dps: number | undefined, price: number): number | null {
+  if (dps === undefined || !(dps > 0) || !(price > 0)) return null;
+  return Math.round((dps / price) * 10000) / 100;
+}
+
+/** Regra dos 40 = crescimento de receita (%) + margem de FCF (%), uma casa decimal. null sem os três dados ou com receita ≤ 0. */
 export function rule40(growth: number | undefined, fcf: number | undefined, revenue: number | undefined): number | null {
   if (growth === undefined || fcf === undefined || revenue === undefined || !(revenue > 0)) return null;
   return Math.round((growth + (fcf / revenue) * 100) * 10) / 10;
