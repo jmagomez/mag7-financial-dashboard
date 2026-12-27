@@ -5,6 +5,7 @@
 import { fmtNum } from "../lib/format.ts";
 import { logAxis, niceTicks, spreadLabels } from "../lib/history.ts";
 import { h, type VNode } from "../lib/vdom.ts";
+import { LARGURA_CHEIA, passoDosRotulos, tela } from "./tela.ts";
 
 export interface Series {
   label: string;
@@ -25,15 +26,16 @@ export interface LineSpec {
   series: Series[];
 }
 
-const W = 760;
 const H = 380;
-const ML = 48;
-const MR = 70;
 const MT = 12;
 const MB = 30;
 export const PALETTE_SIZE = 7;
 
 export function lineFrame(spec: LineSpec): VNode {
+  const W = tela.largura;
+  const cel = W < LARGURA_CHEIA;
+  const ML = cel ? 40 : 48;
+  const MR = cel ? 58 : 70;
   const log = spec.scale === "log";
   const series = spec.series.map((s) => ({ ...s, values: s.values.map((v) => (v === undefined || (log && v !== null && v <= 0) ? null : v)) }));
   const all = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
@@ -51,7 +53,9 @@ export function lineFrame(spec: LineSpec): VNode {
       h("text", { x: ML - 6, y: y(t) + 4, class: "tick end" }, fmtNum(t, 0)),
     ),
   );
-  const xl = spec.periods.map((p, i) => h("text", { x: x(i), y: H - 8, class: "tick mid" }, p));
+  // Conta do fim para o começo: o período mais recente sempre aparece.
+  const passo = passoDosRotulos(spec.periods, W - ML - MR);
+  const xl = spec.periods.map((p, i) => ((n - 1 - i) % passo === 0 ? h("text", { x: x(i), y: H - 8, class: "tick mid" }, p) : null));
 
   const ends = series.map((s) => {
     for (let i = s.values.length - 1; i >= 0; i--) if (s.values[i] !== null && s.values[i] !== undefined) return { i, v: s.values[i] as number };
