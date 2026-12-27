@@ -4,6 +4,7 @@ name: CI
 
 on:
   push:
+    branches: [main]   # rascunho em branch roda pelo PR ou à mão; sem e-mail de falha por commit intermediário
   pull_request:
   workflow_dispatch:
 
