@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ageChip, ageDays, levelOf, quarterChip, quarterEnd, tradingDays } from "./freshness.ts";
+import { ageChip, ageDays, levelOf, quarterChip, quarterEnd, refDate, tradingDays } from "./freshness.ts";
 
 test("ageDays em dias de calendário", () => {
   assert.equal(ageDays("2026-07-29", "2026-11-09"), 103);
   assert.equal(ageDays("2026-11-09", "2026-11-09"), 0);
 });
 
-test("tradingDays ignora fim de semana (sem feriados)", () => {
+test("tradingDays ignora fim de semana", () => {
   assert.equal(tradingDays("2026-11-06", "2026-11-09"), 1); // sex → seg
   assert.equal(tradingDays("2026-11-02", "2026-11-09"), 5);
   assert.equal(tradingDays("2026-11-07", "2026-11-08"), 0);
+});
+
+test("tradingDays desconta feriado da NYSE", () => {
+  assert.equal(tradingDays("2026-12-24", "2026-12-27"), 0); // Natal na sexta e fim de semana
+  assert.equal(tradingDays("2026-12-24", "2026-12-28"), 1);
+  assert.equal(tradingDays("2026-12-31", "2027-01-04"), 1); // 1º de janeiro
+});
+
+test("refDate: a data mais recente; relógio atrasado ou ausente não rejuvenesce o dado", () => {
+  assert.equal(refDate("2026-12-25", "2026-12-30"), "2026-12-30");
+  assert.equal(refDate("2026-12-25", "2026-12-01"), "2026-12-25");
+  assert.equal(refDate("2026-12-25"), "2026-12-25");
 });
 
 test("limites: ≤7 atual, ≤30 atenção, >30 defasado", () => {

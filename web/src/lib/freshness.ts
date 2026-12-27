@@ -1,6 +1,6 @@
 /**
- * Idade dos dados. A referência é sempre `meta.generated` (data do arquivo), nunca o relógio do navegador:
- * o resultado é determinístico e testável. Os limites abaixo são DECISÕES DE DESIGN da v2, não regra de mercado.
+ * Idade dos dados. A referência é `meta.generated` (data do arquivo); só a etiqueta de preços do cabeçalho usa também a
+ * data do leitor (`refDate`), para acusar a rotina que parou. Os limites são DECISÕES DE DESIGN da v2, não regra de mercado.
  */
 const DAY = 86_400_000;
 export const FRESH_MAX_DAYS = 7;
@@ -22,12 +22,23 @@ function toUtc(iso: string): number {
 
 export const ageDays = (asOf: string, ref: string): number => Math.round((toUtc(ref) - toUtc(asOf)) / DAY);
 
-/** Dias úteis (seg–sex) em (from, to]. Sem calendário de feriados: é uma aproximação declarada. */
+/** Feriados da NYSE em dias de semana (https://www.nyse.com/markets/hours-calendars, lido em 27/12/2026). Acrescentar 2030 até o fim de 2029. */
+const NYSE_CLOSED = new Set([
+  "2026-11-26", "2026-12-25",
+  "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+  "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
+  "2029-01-01", "2029-01-15", "2029-02-19", "2029-03-30", "2029-05-28", "2029-06-19", "2029-07-04", "2029-09-03", "2029-11-22", "2029-12-25",
+]);
+
+/** Data usada para a idade dos preços: a mais recente entre a do arquivo e a do leitor (relógio atrasado não rejuvenesce o dado). */
+export const refDate = (generated: string, today?: string): string => (today && today > generated ? today : generated);
+
+/** Pregões da NYSE em (from, to]: dias de semana menos os feriados de NYSE_CLOSED. */
 export function tradingDays(from: string, to: string): number {
   let n = 0;
   for (let t = toUtc(from) + DAY; t <= toUtc(to); t += DAY) {
     const wd = new Date(t).getUTCDay();
-    if (wd !== 0 && wd !== 6) n++;
+    if (wd !== 0 && wd !== 6 && !NYSE_CLOSED.has(new Date(t).toISOString().slice(0, 10))) n++;
   }
   return n;
 }

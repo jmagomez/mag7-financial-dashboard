@@ -2,7 +2,7 @@
  * ChartFrame: todo gráfico sai com (1) título, (2) resumo em texto, (3) SVG com rótulo acessível e
  * (4) tabela alternativa com os mesmos números. Linhas `dim` (dado defasado) ficam esmaecidas e FORA do ranking.
  */
-import { fmtNum } from "../lib/format.ts";
+import { fmtNum, fmtUnit } from "../lib/format.ts";
 import type { Chip } from "../lib/freshness.ts";
 import { h, type VNode } from "../lib/vdom.ts";
 
@@ -58,7 +58,7 @@ export function chartFrame(spec: ChartSpec): VNode {
       {},
       h("text", { x: 0, y: y + 17, class: "lbl" }, r.label),
       w > 0 ? h("rect", { x: LABEL_W, y, width: w, height: ROW - 10, rx: 3, class: r.dim ? "bar dim" : r.slot !== undefined ? `bar c${r.slot}` : "bar" }) : null,
-      h("text", { x: LABEL_W + w + 8, y: y + 17, class: r.dim ? "val dim" : "val" }, r.value === null ? "n/d" : `${fmtNum(r.value, digits)} ${spec.unit}`.trim()),
+      h("text", { x: LABEL_W + w + 8, y: y + 17, class: r.dim ? "val dim" : "val" }, fmtUnit(r.value, digits, spec.unit)),
     );
   });
 

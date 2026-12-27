@@ -2,7 +2,7 @@
 import { safeHttpsUrl } from "../lib/escape.ts";
 import { lastChange } from "../lib/credit.ts";
 import { pd5 } from "../lib/finance.ts";
-import { fmtDate, fmtDateFull, fmtNum } from "../lib/format.ts";
+import { fmtDate, fmtDateFull, fmtNum, fmtUnit } from "../lib/format.ts";
 import { ageChip, CDS_STALE_AFTER_DAYS } from "../lib/freshness.ts";
 import { h, type VNode } from "../lib/vdom.ts";
 import type { LineSpec } from "./line-frame.ts";
@@ -30,7 +30,7 @@ export function capexSpec(m: ViewModel): LineSpec {
     id: "c-capex-year",
     title: "CapEx por ano fiscal",
     subtitle: `US$ bilhões · ${m.capexLabels[0] ?? ""} a ${m.capexLabels[last] ?? ""} · compras de imobilizado (caixa)`,
-    summary: lead ? `Maior em ${m.capexLabels[last]}: ${lead.l}, ${fmtNum(lead.v, 1)} US$ bi. ${series.length} empresas, ${m.capexLabels.length} anos.` : "Sem dados válidos.",
+    summary: lead ? `Maior em ${m.capexLabels[last]}: ${lead.l}, ${fmtUnit(lead.v, 1, "US$ bi")}. ${series.length} empresas, ${m.capexLabels.length} anos.` : "Sem dados válidos.",
     suffix: "",
     periods: m.capexLabels,
     series,

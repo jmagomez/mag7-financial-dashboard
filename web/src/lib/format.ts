@@ -11,6 +11,17 @@ export function fmtNum(n: number | null | undefined, digits = 1): string {
   return f.format(n);
 }
 
+/** Número com a unidade como se escreve em português: "43,2%", "36,7x", "US$ 131,8 bi", "1.294 bps". */
+export function fmtUnit(n: number | null | undefined, digits: number, unit: string): string {
+  const v = fmtNum(n, digits);
+  if (v === "n/d") return v;
+  if (unit.startsWith("US$ ")) return `US$ ${v} ${unit.slice(4)}`;
+  return /^[%x]/.test(unit) ? `${v}${unit}` : `${v} ${unit}`.trim();
+}
+
+/** Ponto final sem duplicar o de uma abreviação ("25,8% a.a." não vira "a.a.."). */
+export const dot = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+
 /** "2026-11-06" → "06/11". */
 export function fmtDate(iso: string): string {
   const [, m, d] = iso.split("-");

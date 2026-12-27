@@ -1,6 +1,6 @@
 /** Montagem dos gráficos a partir do modelo. Nenhum número é calculado aqui: tudo vem de `finance.ts` ou dos dados. */
 import { CDS_ALERT, pd5, trailing } from "../lib/finance.ts";
-import { fmtDateFull, fmtNum } from "../lib/format.ts";
+import { dot, fmtDateFull, fmtNum, fmtUnit } from "../lib/format.ts";
 import { growthTtm, netOverOperating, rule40 } from "../lib/indicators.ts";
 import { CAPEX_OCF_WARN } from "../lib/signals.ts";
 import { ageChip, CDS_STALE_AFTER_DAYS } from "../lib/freshness.ts";
@@ -10,7 +10,7 @@ import type { ViewModel } from "./model.ts";
 
 function leader(data: BarDatum[], unit: string, digits: number, what: string): string {
   const top = ranked(data).find((d) => d.value !== null && !d.dim);
-  return top && top.value !== null ? `${what}: ${top.label}, ${fmtNum(top.value, digits)} ${unit}.` : "Sem dados válidos.";
+  return top && top.value !== null ? dot(`${what}: ${top.label}, ${fmtUnit(top.value, digits, unit)}`) : "Sem dados válidos.";
 }
 
 /** Cor fixa por empresa: posição do ticker em `m.companies`. */
@@ -35,7 +35,7 @@ export function peChart(m: ViewModel): ChartSpec {
 
 export function evEbitdaChart(m: ViewModel): ChartSpec {
   const data = byCompany(m, (c) => m.derived[c.ticker].valuation.evEbitda);
-  return { id: "c-evebitda", title: "EV/EBITDA (EBITDA implícito)", unit: "x", data, summary: leader(data, "x", 1, "Maior múltiplo") };
+  return { id: "c-evebitda", title: "EV/EBITDA (EBITDA dos últimos 12 meses)", unit: "x", data, summary: leader(data, "x", 1, "Maior múltiplo") };
 }
 
 export function fcfYieldChart(m: ViewModel): ChartSpec {
@@ -83,7 +83,7 @@ export function cdsChart(m: ViewModel): ChartSpec {
   const parts = [
     leader(data, "bps", 0, "Maior CDS atual"),
     alerts.length ? `Acima de ${CDS_ALERT} bps: ${alerts.join(", ")}.` : `Nenhum acima de ${CDS_ALERT} bps entre os níveis atuais.`,
-    stale ? `${stale} nível(is) com mais de ${CDS_STALE_AFTER_DAYS} dias ficam esmaecidos e fora do ranking.` : "",
+    stale ? `${stale} ${stale === 1 ? "nível" : "níveis"} com mais de ${CDS_STALE_AFTER_DAYS} dias, em cinza e fora do ranking.` : "",
   ];
   return { id: "c-cds", title: "CDS de 5 anos", unit: "bps", digits: 0, data, columns: ["PD 5a implícita (R = 40%)"], summary: parts.filter(Boolean).join(" ") };
 }
@@ -138,7 +138,7 @@ export function impliedGrowthChart(m: ViewModel): ChartSpec {
     title: "O que está no preço: crescimento de FCF implícito (DCF reverso)",
     unit: "% a.a.",
     data,
-    summary: `${leader(data, "% a.a.", 1, "Maior crescimento embutido")} CAGR de FCF em 10 anos que o EV atual embute, com ${waccText(m)} e crescimento terminal 3%.`,
+    summary: `${leader(data, "% a.a.", 1, "Maior crescimento embutido")} CAGR de FCF em 10 anos que o EV atual embute, com ${waccText(m)} e crescimento terminal 3%. n/d: FCF negativo ou crescimento exigido acima de 30% a.a.`,
   };
 }
 
