@@ -1,7 +1,7 @@
 /** Montagem dos gráficos a partir do modelo. Nenhum número é calculado aqui: tudo vem de `finance.ts` ou dos dados. */
-import { CDS_ALERT, pd5 } from "../lib/finance.ts";
+import { CDS_ALERT, pd5, trailing } from "../lib/finance.ts";
 import { fmtDateFull, fmtNum } from "../lib/format.ts";
-import { netOverOperating, rule40 } from "../lib/indicators.ts";
+import { growthTtm, netOverOperating, rule40 } from "../lib/indicators.ts";
 import { CAPEX_OCF_WARN } from "../lib/signals.ts";
 import { ageChip, CDS_STALE_AFTER_DAYS } from "../lib/freshness.ts";
 import type { BarDatum, ChartSpec } from "./chart-frame.ts";
@@ -49,7 +49,7 @@ export function divYieldChart(m: ViewModel): ChartSpec {
     const v = m.valuationExtras[c.ticker]?.divYield ?? null;
     return v !== null && v > 0 ? v : null;
   });
-  return { id: "c-divy", title: "Dividend yield", unit: "%", digits: 2, data, summary: `${leader(data, "%", 2, "Maior rendimento")} Empresas sem dividendo aparecem como n/d.` };
+  return { id: "c-divy", title: "Dividend yield", unit: "%", digits: 2, data, summary: `${leader(data, "%", 2, "Maior rendimento")} Último dividendo trimestral × 4, sobre o preço de ${fmtDateFull(m.marketSnapshot)}. Empresas sem dividendo aparecem como n/d.` };
 }
 
 export { CAPEX_OCF_WARN };
@@ -89,11 +89,8 @@ export function cdsChart(m: ViewModel): ChartSpec {
 }
 
 export function rule40Chart(m: ViewModel): ChartSpec {
-  const rows = new Map(m.rows.map((r) => [r.ticker, r.annual]));
-  const data = byCompany(m, (c) => {
-    const a = rows.get(c.ticker);
-    return rule40(a?.revGrowth, c.fcfAnnual[c.fcfAnnual.length - 1], a?.revenueB);
-  });
+  // Mesma janela de 12 meses do P/E e do FCF yield: o ano fiscal de 2025 da Nvidia terminou em jan/2025.
+  const data = byCompany(m, (c) => rule40(growthTtm(c.revHistory) ?? undefined, m.derived[c.ticker].valuation.fcfB ?? undefined, trailing(c.revHistory) ?? undefined));
   const above = data.filter((d) => d.value !== null && d.value >= 40).map((d) => d.label);
   const where = above.length ? `Em 40% ou mais: ${above.join(", ")}.` : "Nenhuma chega a 40%.";
   return {
@@ -101,7 +98,7 @@ export function rule40Chart(m: ViewModel): ChartSpec {
     title: "Regra dos 40 (crescimento de receita + margem de FCF)",
     unit: "%",
     data,
-    summary: `${leader(data, "%", 1, "Maior")} ${where} Heurística de software/tech: crescimento a/a e FCF ÷ receita do último ano fiscal; 40% é o limiar.`,
+    summary: `${leader(data, "%", 1, "Maior")} ${where} Heurística de software/tech: receita dos últimos 12 meses contra os 12 anteriores, mais FCF ÷ receita dos últimos 12 meses; 40% é o limiar.`,
   };
 }
 

@@ -3,6 +3,7 @@ import { deriveAll, waccOf } from "../lib/finance.ts";
 import { unwrapDerived } from "../lib/valor.ts";
 import { derivedDateRows, type DateRow } from "../lib/datas.ts";
 import { capexIntensity, parseSnapshots, type Snapshot } from "../lib/credit.ts";
+import { dividendYield } from "../lib/indicators.ts";
 import { type IndRow } from "../lib/indicators.ts";
 import { type AuditInput, type Finding } from "../lib/signals.ts";
 import { parseGlossary, type Glossary } from "../lib/glossary.ts";
@@ -79,7 +80,7 @@ export interface ViewModel {
   rows: IndRow[];
   annualLabel: string;
   quarterLabel: string;
-  /** Campos da tabela de valuation que vêm direto da fonte (não são calculados). */
+  /** Dividend yield (dividendo por ação ÷ preço do dia; sem `dividendPS`, o declarado) e margem bruta declarada. */
   valuationExtras: Record<string, { divYield: number | null; grossMargin: number | null }>;
   /** Balanço do trimestre mais recente de cada empresa (caixa + títulos e dívida financiada), US$ bi; datas em `asOf`. */
   balance: Record<string, { cash: number; debt: number } | undefined>;
@@ -196,7 +197,7 @@ export function buildModel(daily: DailyFile, fund: FundamentalsFile, snapshotsRa
       annual: f.annual ?? {},
       quarter: f.quarter ?? {},
     })),
-    valuationExtras: Object.fromEntries(fund.companies.map((f) => [f.ticker, { divYield: f.valuation.divYield ?? null, grossMargin: f.valuation.grossMargin ?? null }])),
+    valuationExtras: Object.fromEntries(fund.companies.map((f) => [f.ticker, { divYield: dividendYield(dv.dividendPS?.[f.ticker], dailyByTicker.get(f.ticker)?.price ?? 0) ?? f.valuation.divYield ?? null, grossMargin: f.valuation.grossMargin ?? null }])),
     balance: fund.derived.balanceQ2_2026,
     cloudSegments: (fund.derived.cloudSegmentsQ2_2026 ?? []).map((s) => ({ n: s.n, v: s.v, g: s.g })),
     annualLabel: fund.meta?.annualLabel ?? "ano fiscal",

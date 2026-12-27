@@ -23,6 +23,8 @@ export interface Derived {
   ebitdaImplB: Partial<Record<Ticker, number>>;
   fwdEPS: Partial<Record<Ticker, number>>;
   oneOffTTM: Partial<Record<Ticker, number>>;
+  /** Dividendo anualizado por ação (US$): último trimestral × 4. Ausente = empresa sem dividendo. */
+  dividendPS?: Partial<Record<Ticker, number>>;
   dcfAssumptions?: DcfAssumptions;
   /** Entradas do WACC por empresa (validadas em lib/wacc.ts); ausente = WACC único de `dcfAssumptions`. */
   waccInputs?: WaccInputs;

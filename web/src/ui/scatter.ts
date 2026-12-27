@@ -1,9 +1,10 @@
 /**
- * Dispersão crescimento × valuation (SVG próprio): x = crescimento de receita a/a, y = EV/EBITDA em escala log,
+ * Dispersão crescimento × valuation (SVG próprio): x = crescimento da receita em 12 meses, y = EV/EBITDA em escala log,
  * área da bolha ∝ valor de mercado. Cada ponto tem rótulo de texto (a cor nunca é o único sinal), resumo e tabela alternativa.
  */
 import { fmtNum } from "../lib/format.ts";
 import { niceTicks } from "../lib/history.ts";
+import { growthTtm } from "../lib/indicators.ts";
 import { PALETTE_SIZE } from "./line-frame.ts";
 import { h, type VNode } from "../lib/vdom.ts";
 import type { ViewModel } from "./model.ts";
@@ -29,10 +30,9 @@ export function multipleAxis(values: readonly number[]): { ticks: number[]; min:
 }
 
 export function dots(m: ViewModel): Dot[] {
-  const annual = new Map(m.rows.map((r) => [r.ticker, r.annual]));
   return m.companies.map((c) => ({
     label: m.names[c.ticker] ?? c.ticker,
-    growth: annual.get(c.ticker)?.revGrowth ?? null,
+    growth: growthTtm(c.revHistory), // 12 meses, a mesma janela do EBITDA
     multiple: m.derived[c.ticker].valuation.evEbitda,
     capB: c.marketCapB,
   }));
@@ -61,7 +61,7 @@ export function scatterFrame(m: ViewModel): VNode {
   const grid = [
     ...yAxis.ticks.map((t) => h("g", {}, h("line", { x1: ML, x2: W - MR, y1: y(t), y2: y(t), class: "gl" }), h("text", { x: ML - 6, y: y(t) + 4, class: "tick end" }, `${fmtNum(t, 0)}x`))),
     ...xAxis.ticks.map((t) => h("g", {}, h("line", { x1: x(t), x2: x(t), y1: MT, y2: H - MB, class: t === 0 ? "axis0" : "gl" }), h("text", { x: x(t), y: H - MB + 16, class: "tick mid" }, `${fmtNum(t, 0)}%`))),
-    h("text", { x: (ML + W - MR) / 2, y: H - 6, class: "tick mid" }, "Crescimento de receita a/a (último ano fiscal)"),
+    h("text", { x: (ML + W - MR) / 2, y: H - 6, class: "tick mid" }, "Crescimento da receita: últimos 12 meses contra os 12 anteriores"),
   ];
   const bubbles = pts.map((p, k) =>
     h(
@@ -76,7 +76,7 @@ export function scatterFrame(m: ViewModel): VNode {
   const fast = [...pts].sort((a, b) => b.growth - a.growth)[0];
   const summary = [
     top ? `Maior múltiplo: ${top.label}, ${fmtNum(top.multiple, 1)}x EV/EBITDA.` : "Sem dados válidos.",
-    fast ? `Maior crescimento: ${fast.label}, ${fmtNum(fast.growth, 1)}% a/a.` : "",
+    fast ? `Maior crescimento: ${fast.label}, ${fmtNum(fast.growth, 1)}% em 12 meses.` : "",
     missing.length ? `Sem dado para o gráfico: ${missing.join(", ")}.` : "",
     "Quadrante mais atraente: crescimento alto (à direita) com múltiplo baixo (embaixo). Área da bolha proporcional ao valor de mercado.",
   ]
@@ -87,7 +87,7 @@ export function scatterFrame(m: ViewModel): VNode {
     "table",
     {},
     h("caption", {}, "Crescimento de receita × EV/EBITDA × valor de mercado"),
-    h("thead", {}, h("tr", {}, ...["Empresa", "Crescimento a/a (%)", "EV/EBITDA (x)", "Valor de mercado (US$ bi)"].map((t) => h("th", { scope: "col" }, t)))),
+    h("thead", {}, h("tr", {}, ...["Empresa", "Crescimento em 12 meses (%)", "EV/EBITDA (x)", "Valor de mercado (US$ bi)"].map((t) => h("th", { scope: "col" }, t)))),
     h(
       "tbody",
       {},
@@ -101,7 +101,7 @@ export function scatterFrame(m: ViewModel): VNode {
     "figure",
     { class: "chart full", id: "c-scatter" },
     h("figcaption", {}, "Crescimento × valuation"),
-    h("p", { class: "sub" }, "Crescimento de receita a/a × EV/EBITDA (escala log) · área da bolha = valor de mercado"),
+    h("p", { class: "sub" }, "Crescimento da receita em 12 meses × EV/EBITDA (escala log) · área da bolha = valor de mercado"),
     h("p", { class: "summary" }, summary),
     h("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Crescimento × valuation. ${summary}`, preserveAspectRatio: "xMinYMin meet" }, ...grid, ...bubbles),
     h("details", { class: "alt" }, h("summary", {}, "Ver como tabela"), h("div", { class: "tw" }, table)),

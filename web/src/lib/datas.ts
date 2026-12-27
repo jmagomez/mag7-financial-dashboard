@@ -23,6 +23,7 @@ export const V2_BLOCKS: readonly (readonly [string, string])[] = [
   ["balanceQ2_2026", "Caixa e dívida financiada"],
   ["fwdPE", "P/E forward (consenso)"],
   ["fwdEPS", "LPA forward implícito"],
+  ["dividendPS", "Dividendo anualizado por ação"],
 ];
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

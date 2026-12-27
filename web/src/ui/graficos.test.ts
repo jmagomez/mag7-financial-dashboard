@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { netOverOperating, rule40 } from "../lib/indicators.ts";
+import { dividendYield, growthTtm, netOverOperating, rule40 } from "../lib/indicators.ts";
 import type { DailyFile, FundamentalsFile } from "../lib/merge.ts";
 import { toHtml } from "../lib/vdom.ts";
 import { chartFrame } from "./chart-frame.ts";
@@ -13,6 +13,20 @@ test("regra dos 40: arredonda em 1 casa e vira null sem dado ou com receita ≤ 
   assert.equal(rule40(5, 10, 0), null);
   assert.equal(rule40(undefined, 10, 100), null);
   assert.equal(rule40(5, undefined, 100), null);
+});
+
+test("crescimento em 12 meses: 4 trimestres contra os 4 anteriores; série curta ou base zero viram null", () => {
+  assert.equal(growthTtm([9, 9, 25, 25, 25, 25, 30, 30, 30, 30])?.toFixed(6), "20.000000"); // só os 8 últimos contam
+  assert.equal(growthTtm([1, 2, 3, 4, 5, 6, 7]), null);
+  assert.equal(growthTtm([0, 0, 0, 0, 1, 1, 1, 1]), null);
+});
+
+test("dividend yield acompanha o preço do dia; sem dividendo ou sem preço, null", () => {
+  assert.equal(dividendYield(1, 141.83), 0.71);
+  assert.equal(dividendYield(1, 200), 0.5);
+  assert.equal(dividendYield(undefined, 100), null);
+  assert.equal(dividendYield(0, 100), null);
+  assert.equal(dividendYield(1, 0), null);
 });
 
 test("líquido ÷ operacional: só com operacional positivo", () => {
@@ -30,21 +44,21 @@ const daily = {
     { ticker: "BBB", price: 10, marketCapB: 900, weight: 50, cds: null },
   ],
 } as unknown as DailyFile;
-const co = (t: string, name: string, annual: object, quarter: object) => ({ ticker: t, name, annual, quarter, revHistory: [1], niHistory: [1], fcfAnnual: [30], capex: [1], valuation: {} });
+const co = (t: string, name: string, revHistory: number[], annual: object, quarter: object) => ({ ticker: t, name, annual, quarter, revHistory, niHistory: Array(8).fill(1), fcfAnnual: [30], capex: [1], valuation: {} });
 const fund = {
   meta: {},
   companies: [
-    co("AAA", "Alfa <script>x</script>", { revenueB: 100, revGrowth: 20 }, { operatingIncomeB: 40, netIncomeB: 112 }),
-    co("BBB", "Beta", { revenueB: 100, revGrowth: 5 }, { operatingIncomeB: 20, netIncomeB: 15 }),
+    co("AAA", "Alfa <script>x</script>", [20, 20, 20, 20, 24, 24, 24, 24], { revenueB: 100, revGrowth: 20 }, { operatingIncomeB: 40, netIncomeB: 112 }),
+    co("BBB", "Beta", [25, 25, 25, 25, 26.25, 26.25, 26.25, 26.25], { revenueB: 100, revGrowth: 5 }, { operatingIncomeB: 20, netIncomeB: 15 }),
   ],
-  derived: { balanceQ2_2026: { AAA: { cash: 100, debt: 30 } }, fcfTTM: {}, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} },
+  derived: { balanceQ2_2026: { AAA: { cash: 100, debt: 30 } }, fcfTTM: { AAA: { value: 28.8 }, BBB: { value: 31.5 } }, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} },
 } as unknown as FundamentalsFile;
 
 test("gráficos novos: valores, avisos no resumo, colunas extras e texto escapado", () => {
   const m = buildModel(daily, fund);
   const r = rule40Chart(m);
   assert.equal(r.data.find((d) => d.label === "Beta")?.value, 35);
-  assert.ok(r.summary.includes("Em 40% ou mais: Alfa")); // 20 + 30 = 50
+  assert.ok(r.summary.includes("Em 40% ou mais: Alfa")); // 20% + 28,8 ÷ 96 = 50
   const q = earningsQualityChart(m);
   assert.equal(q.data.find((d) => d.label === "Beta")?.value, 0.75);
   assert.ok(q.summary.includes("(2,8x)"));

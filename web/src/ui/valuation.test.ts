@@ -30,6 +30,13 @@ test("dividend yield: zero e ausente viram n/d, não barra de zero; resumo cita 
   assert.ok(c.summary.includes("1,25"));
 });
 
+test("dividend yield: com dividendPS, sai do preço do dia e ignora o percentual declarado", () => {
+  const f = { ...fund, derived: { ...fund.derived, dividendPS: { AAA: { value: 0.5, asOf: "2026-11-02", tier: "secondary" } } } } as unknown as FundamentalsFile;
+  const c = divYieldChart(buildModel(daily, f));
+  assert.equal(c.data.find((d) => d.label.startsWith("Alfa"))?.value, 5); // 0,50 ÷ 10
+  assert.equal(c.data.find((d) => d.label === "Beta")?.value, null);
+});
+
 test("tabela de valuation: ordenada por valor de mercado, sem dividendo e sem dado viram —, negativos marcados, texto escapado", () => {
   const html = toHtml(valuationTable(parseRoute("#val"), buildModel(daily, fund)));
   assert.ok(html.indexOf("Beta") < html.indexOf("Alfa")); // 900 antes de 500
