@@ -56,3 +56,36 @@ def test_todos_os_blocos_escalares_estao_em_v2():
     assert all(isinstance(v, dict) for blk in C.SCALAR_DERIVED for v in der[blk].values())
     assert set(C.SCALAR_DERIVED) <= set(validate.V2_BLOCKS)
     assert _check(der) == ([], [])
+
+
+def _capex(der):
+    validate.errors.clear()
+    validate.check_capex_ttm(der)
+    return list(validate.errors)
+
+
+def test_ocf_menos_capex_bate_com_o_fcf_auditado_nas_7():
+    assert _capex(_real()) == []
+
+
+def test_capex_que_nao_fecha_com_o_fcf_empresa_ausente_e_data_diferente_sao_erro():
+    der = _real()
+    der["capexTTM"]["AMZN"].pop("fcfAdjB")
+    assert any("capexTTM.AMZN: OCF" in e for e in _capex(der))
+    der = _real()
+    del der["ocfTTM"]["TSLA"]
+    assert any("para TSLA" in e for e in _capex(der))
+    der = _real()
+    der["capexTTM"]["AAPL"]["asOf"] = "2026-06-27"
+    assert any("capexTTM.AAPL: data-base" in e for e in _capex(der))
+
+
+def test_fwd_eps_e_o_preco_da_data_dividido_pelo_fwd_pe():
+    der = _real()
+    precos = {s["date"]: s["prices"] for s in C.load("history/snapshots.json")["snapshots"] if s.get("prices")}
+    for t in C.TICKERS:
+        pe, eps = der["fwdPE"][t], der["fwdEPS"][t]
+        assert pe["asOf"] == eps["asOf"]
+        preco = precos.get(pe["asOf"], {}).get(t)
+        if preco:  # snapshot da data ainda no arquivo
+            assert abs(preco / pe["value"] - eps["value"]) <= 0.006, t

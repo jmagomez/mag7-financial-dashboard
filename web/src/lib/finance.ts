@@ -104,10 +104,12 @@ export function deriveCompany(c: CompanyInput, d: Derived): DerivedResult {
   const fcfB = fcfRecalc ? fcf : (c.valuation.fcfB ?? null);
   const fcfYield = fcfRecalc ? Math.round((fcf / c.marketCapB) * 1000) / 10 : (c.valuation.fcfYield ?? null);
 
-  // CapEx ÷ OCF, FY mais recente; OCF ≈ FCF + CapEx.
+  // CapEx ÷ OCF em 12 meses. Sem os blocos TTM (entradas congeladas do teste de paridade), usa o último ano fiscal
+  // com OCF ≈ FCF + CapEx; no arquivo real o validador exige os blocos para as 7 empresas.
+  const temTtm = d.ocfTTM !== undefined && d.capexTTM !== undefined;
   const f = c.fcfAnnual.at(-1);
-  const cx = c.capex.at(-1);
-  const ocf = f !== undefined && cx !== undefined ? f + cx : null;
+  const cx = temTtm ? d.capexTTM?.[c.ticker] : c.capex.at(-1);
+  const ocf = temTtm ? (d.ocfTTM?.[c.ticker] ?? null) : f !== undefined && cx !== undefined ? f + cx : null;
   const capexOcf = ocf !== null && cx !== undefined && ocf > 0 ? Math.round((cx / ocf) * 1000) / 10 : null;
 
   return {

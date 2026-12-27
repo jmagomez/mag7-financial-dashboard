@@ -187,7 +187,9 @@ def check_sbc_ev(der, today):
 
 
 # Blocos de derived já migrados para o formato v2 (Fase 3): data, nível e fonte por empresa passam a ser obrigatórios.
-V2_BLOCKS = ("fcfTTM", "oneOffTTM", "ebitdaImplB", "balanceQ2_2026", "fwdPE", "fwdEPS", "dividendPS")
+V2_BLOCKS = ("fcfTTM", "oneOffTTM", "ebitdaImplB", "balanceQ2_2026", "fwdPE", "fwdEPS", "dividendPS",
+             "ocfTTM", "capexTTM")
+CAPEX_FCF_TOL_B = 0.15   # US$ bi: folga de arredondamento entre OCF − CapEx + ajuste e o FCF auditado
 
 
 def check_v2_blocks(raw_der, today):
@@ -213,6 +215,24 @@ def check_v2_blocks(raw_der, today):
                 err(f"{where}.asOf {e['asOf']} está no futuro")
             elif d_ and (today - d_).days > SBC_MAX_DAYS:
                 warn(f"{where}: dado de {e['asOf']} ({(today-d_).days} dias): atualizar na incorporação do trimestre")
+
+
+def check_capex_ttm(raw_der):
+    """OCF − CapEx (12 meses) + `fcfAdjB` tem de dar o fcfTTM auditado, na mesma data-base, para as 7 empresas.
+
+    `fcfAdjB` (só em capexTTM) é a diferença de definição do FCF publicado pela empresa (ver capexTTMNote)."""
+    for t in TICKERS:
+        ocf, cx, fcf = ((raw_der.get(k) or {}).get(t) for k in ("ocfTTM", "capexTTM", "fcfTTM"))
+        if not all(isinstance(e, dict) and isnum(e.get("value")) for e in (ocf, cx, fcf)):
+            err(f"derived.ocfTTM/capexTTM/fcfTTM sem valor numérico para {t}")
+            continue
+        if ocf["value"] <= 0 or cx["value"] <= 0:
+            err(f"derived.ocfTTM/capexTTM.{t}: esperado > 0 (CapEx entra positivo)")
+        if not ocf.get("asOf") == cx.get("asOf") == fcf.get("asOf"):
+            err(f"derived.ocfTTM/capexTTM.{t}: data-base diferente do fcfTTM ({ocf.get('asOf')}, {cx.get('asOf')}, {fcf.get('asOf')})")
+        calc = ocf["value"] - cx["value"] + cx.get("fcfAdjB", 0)
+        if abs(calc - fcf["value"]) > CAPEX_FCF_TOL_B:
+            err(f"derived.capexTTM.{t}: OCF − CapEx + ajuste = {calc:.2f}, mas fcfTTM = {fcf['value']}")
 
 
 def main():
@@ -352,6 +372,7 @@ def main():
     check_wacc(der, today)
     check_sbc_ev(der, today)
     check_v2_blocks((load("fundamentals.json") or {}).get("derived", {}), today)
+    check_capex_ttm((load("fundamentals.json") or {}).get("derived", {}))
 
     # --- frescor
     if snap and (today - snap).days > 3:
