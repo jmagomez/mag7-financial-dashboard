@@ -77,7 +77,7 @@ Não incorporar novo trimestre na rotina diária (é a tarefa mensal/manual, aba
 - MCP escreve arquivo inteiro: nunca retipar conteúdo de saída truncada; use `daily.py` e copie o arquivo gerado.
 - O conteúdo enviado pelo MCP interpreta a sequência barra invertida + `u` + 4 dígitos hexadecimais como o caractere correspondente: para gravar o texto literal do escape do BOM (barra invertida, `uFEFF`) num arquivo, o envio direto não serve; use um clone local e confira com `cmp` depois.
 - `merge()` aceita também o formato antigo (tudo em `data.json`), mas `daily.py` recusa esse formato.
-- O CI `validate.yml` roda em **todo** push/PR (sem filtro de caminho): `validate.py` + dry-run do e-mail. Só a Action de e-mail tem filtro (`data.json`).
+- O CI roda em **pull request** e em push na `main`, não em push de rascunho numa branch (um PR feito em vários commits mandava e-mail de falha por etapa intermediária, 27/12/2026). Para testar uma branch antes do PR: *Actions → CI → Run workflow*. `validate.yml` (`validate.py` + dry-run do e-mail, em segundos) roda só na `main`, como alarme rápido dos commits de dado; no PR, o `ci.yml` já faz as mesmas checagens. Só a Action de e-mail tem filtro (`data.json`).
 - `get_file_contents` de arquivos grandes salva em disco como JSON `[{type,text}]`.
 - **Testes não podem depender do estado do dia.** Vários testes usam o `data.json` real como base e rodam `daily.apply`, que **preserva** o nível (`tier`) de preços e de cada cotação de CDS do dia anterior (`priceTier` omitido = mantém). Se a rotina declarar `priceTier: "derived"` (preços derivados de variações %) ou `primary`, um teste que assume `secondary` quebra o CI sem nenhum erro de dado (foi o caso de `d27dddd`, 07/12/2026). A fixture `base` de `tests/test_provenance.py` agora **remove** `meta.provenance` antes de rodar, e o teste `test_nivel_derived_dos_precos_persiste_sem_priceTier` cobre a persistência do nível `derived`. Regra para testes novos: declare o nível/data que o teste exige (`priceTier=...`, `cds.<T>.tier`) ou limpe a proveniência herdada; nunca assuma o valor gravado em `data.json`.
 - A v2 não usa Chart.js (SVG próprio). O `index.html` antigo (Chart.js via CDN) só existe no histórico do git (commit `3acacf7`); `tools/golden_from_dashboard.py` o lê de lá e, no sandbox, simula o Chart.js (`page.route`).
@@ -104,16 +104,15 @@ npm test                          # 6 rotas x 2 temas no axe, teclado, ordenacao
 npm run lighthouse                # desempenho e acessibilidade >= 95
 ```
 
-`validate.yml` roda em **todo** push e PR, sem filtro de caminho, e executa
-`validate.py` mais o dry-run do e-mail. Rodar `python src/validate.py` antes de
-abrir PR evita a ida e volta.
+O `ci.yml` executa `validate.py` e o dry-run do e-mail em todo PR. Rodar
+`python src/validate.py` antes de abrir o PR evita a ida e volta.
 
 ## Workflows
 
 | arquivo | o que faz | quando roda | escreve no repo |
 |---|---|---|---|
-| `ci.yml` | ruff, `validate.py`, `pytest`, dry-run do e-mail, web e e2e | push, pull request, manual | não (`contents: read`) |
-| `validate.yml` | `validate.py` e dry-run do e-mail | push, pull request, manual | sem bloco `permissions`: herda o padrão |
+| `ci.yml` | ruff, `validate.py`, `pytest`, dry-run do e-mail, web e e2e | push na `main`, pull request, manual | não (`contents: read`) |
+| `validate.yml` | `validate.py` e dry-run do e-mail | push na `main`, manual | não (`contents: read`) |
 | `enviar-dashboard.yml` | envia o e-mail e grava a trava do dia | push em `data.json`; manual | **sim** (`history/email_log.json`) |
 | `pages.yml` | publica o painel | push em `web/`, `data.json`, `fundamentals.json`; manual | não (publica no Pages) |
 | `sincronizar-convencoes.yml` | traz o `CONVENCOES-COMUNS.md` canônico | `17 8 * * 1`; manual | **sim** (via PR) |
@@ -126,7 +125,8 @@ dos commits importa (ver "E-mail: exatamente um por dia") e que mudanças só em
 `fundamentals.json` não disparam envio. `enviar-dashboard.yml` é também quem
 commita `history/email_log.json`: a rotina lê essa trava, não a escreve.
 
-`validate.yml` roda em todo push e PR, sem filtro de caminho.
+`ci.yml` e `validate.yml` não têm filtro de caminho; `tests/test_workflows.py`
+recusa workflow que rode em push de qualquer branch.
 
 ## Prompts mínimos das tarefas agendadas
 - Diária: "Siga o `CLAUDE.md` na raiz do repositório `jmagomez/mag7-financial-dashboard` (branch main). Use `src/daily.py` para a parte numérica."
