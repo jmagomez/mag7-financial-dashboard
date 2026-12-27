@@ -1,5 +1,5 @@
 /** Modelo de visão: junta os dois JSON, calcula os derivados (núcleo da Fase 1) e resolve nomes e datas. */
-import { deriveAll, waccOf } from "../lib/finance.ts";
+import { deriveAll, trailing, waccOf } from "../lib/finance.ts";
 import { unwrapDerived } from "../lib/valor.ts";
 import { derivedDateRows, type DateRow } from "../lib/datas.ts";
 import { capexIntensity, parseSnapshots, type Snapshot } from "../lib/credit.ts";
@@ -66,7 +66,7 @@ export interface ViewModel {
   /** Data, nível e fonte dos números de entrada trimestrais já no formato v2 (vazio se nenhum bloco migrou). */
   derivedDates: DateRow[];
   capexLabels: string[];
-  /** CapEx ÷ receita do último ano (%), por ticker; null sem receita válida. */
+  /** CapEx ÷ receita dos últimos 12 meses (%), por ticker; null sem receita válida. */
   capexIntensity: Record<string, number | null>;
   creditNotes: string[];
   methodNotes: string[];
@@ -180,7 +180,7 @@ export function buildModel(daily: DailyFile, fund: FundamentalsFile, snapshotsRa
     periods,
     fcfPeriods,
     capexLabels,
-    capexIntensity: Object.fromEntries(fund.companies.map((c) => [c.ticker, capexIntensity(c.capex, c.annual?.revenueB)])),
+    capexIntensity: Object.fromEntries(fund.companies.map((c) => [c.ticker, dv.capexTTM ? capexIntensity([dv.capexTTM[c.ticker] ?? NaN], trailing(c.revHistory) ?? undefined) : capexIntensity(c.capex, c.annual?.revenueB)])),
     creditNotes: fund.meta?.creditNotes ?? [],
     methodNotes: fund.meta?.notes ?? [],
     sources: fund.sources ?? [],

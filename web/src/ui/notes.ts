@@ -25,11 +25,12 @@ export const CAPEX_NOTES: Note[] = [
 ];
 
 export const CAPEX_INT_NOTES: Note[] = [
-  ["CapEx ÷ receita (FY2025). Mede a intensidade de capital: Meta (~35%), Alphabet (~23%) e Microsoft/Amazon (~19%) reinvestem pesado em data centers de IA; Nvidia (~2%) e Apple (~3%) são leves em capital (modelo fabless / manufatura terceirizada)."],
+  ["CapEx ÷ receita, 12 meses até o 3T'26. Mede a intensidade de capital: Meta (~43%), Microsoft (~39%), Alphabet (~34%) e Amazon (~27%) reinvestem pesado em data centers de IA; Nvidia (~3%) e Apple (~2%) são leves em capital (modelo fabless / manufatura terceirizada)."],
 ];
 
 export const CAPEX_OCF_NOTES: Note[] = [
-  ["Fluxo de caixa operacional aproximado como ", h("b", {}, "FCF + CapEx"), " (FY2025). Acima de ~80% (vermelho) o CapEx absorve quase todo o caixa operacional: o crescimento passa a depender de dívida, caixa acumulado ou queda do investimento — a ponte entre a tese de IA e o risco de crédito/CDS. Arrendamentos financeiros ficam fora do CapEx (ver nota acima)."],
+  ["Fluxo de caixa operacional e CapEx dos 12 meses até o 3T'26. Acima de ~80% (vermelho) o CapEx absorve quase todo o caixa operacional; ", h("b", {}, "acima de 100%"), ", como na Amazon, o investimento supera o caixa gerado e o crescimento passa a depender de dívida ou caixa acumulado — a ponte entre a tese de IA e o risco de crédito/CDS."],
+  ["CapEx bruto, sem arrendamentos financeiros. A definição pesa em dois casos: na Amazon, descontando vendas de imobilizado e incentivos, a razão seria ~125%; na Meta, somando o principal dos arrendamentos financeiros, ~81%, acima do limiar."],
 ];
 
 export const PD_NOTES: Note[] = [

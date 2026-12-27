@@ -101,7 +101,7 @@ export function signals(a: AuditInput): Signal[] {
       tone: (cx.capexOcf as number) >= CAPEX_OCF_WARN ? "alert" : "neutral",
       label: "Maior pressão de CapEx",
       value: `${cx.ticker} · ${fmtNum(cx.capexOcf, 0)}% do caixa operacional`,
-      detail: "CapEx ÷ (FCF + CapEx), último ano fiscal. Quanto mais perto de 100%, menos sobra de FCF.",
+      detail: "CapEx ÷ caixa operacional, últimos 12 meses. Acima de 100%, o investimento supera o caixa gerado e o FCF fica negativo.",
     });
   }
 

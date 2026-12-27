@@ -1,4 +1,4 @@
-/** Tabela de exportação: mesmas colunas e ordem do botão "Exportar dados (CSV)" do painel atual (index.html). */
+/** Tabela de exportação: colunas do botão "Exportar dados (CSV)"; `TTM` no nome = últimos 12 meses. */
 import type { Cell } from "../lib/csv.ts";
 import type { ViewModel } from "./model.ts";
 
@@ -12,8 +12,8 @@ export function csvTable(m: ViewModel): Cell[][] {
     `Rev_${a}_B`, `RevGrowth_${a}_pct`, `NI_${a}_B`, `NetMargin_${a}_pct`, `EPS_${a}`,
     `Rev_${q}_B`, `RevGrowth_${q}_pct`, `OpInc_${q}_B`, `NI_${q}_B`, `NetMargin_${q}_pct`,
     "TTM_NI_B", "PE_TTM_GAAP", "PE_core_adj", "PE_forward_consenso", "EV_EBITDA", "DivYield_pct", "FCFYield_pct", "FCF_TTM_B", "GrossMargin_pct",
-    "NetCash_B", "EV_B", "EV_Sales", "ImpliedFCFGrowth_10y_pct", `CapEx_${a}_B`, "CapExIntensity_pct",
-    "CDS_bps", "Rating_SP", "Rating_Moody", "FCFYield_declarado_pct", "FCFYield_recalculado", "NetCash_pct_MarketCap", "CapEx_to_OCF_pct", "CDS_PD5y_implied_pct", "Snapshot_mercado",
+    "NetCash_B", "EV_B", "EV_Sales", "ImpliedFCFGrowth_10y_pct", `CapEx_${a}_B`, "CapExIntensity_TTM_pct",
+    "CDS_bps", "Rating_SP", "Rating_Moody", "FCFYield_declarado_pct", "FCFYield_recalculado", "NetCash_pct_MarketCap", "CapEx_to_OCF_TTM_pct", "CDS_PD5y_implied_pct", "Snapshot_mercado",
   ];
   const rows = new Map(m.rows.map((r) => [r.ticker, r]));
   const audit = new Map(m.audit.companies.map((c) => [c.ticker, c]));

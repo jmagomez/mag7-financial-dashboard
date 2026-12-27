@@ -56,14 +56,14 @@ export { CAPEX_OCF_WARN };
 
 export function capexIntensityChart(m: ViewModel): ChartSpec {
   const data = byCompany(m, (c) => m.capexIntensity[c.ticker] ?? null);
-  return { id: "c-capexint", title: "Intensidade de CapEx (CapEx ÷ receita, último ano fiscal)", unit: "%", data, summary: leader(data, "%", 1, "Maior intensidade") };
+  return { id: "c-capexint", title: "Intensidade de CapEx (CapEx ÷ receita, últimos 12 meses)", unit: "%", data, summary: leader(data, "%", 1, "Maior intensidade") };
 }
 
 export function capexOcfChart(m: ViewModel): ChartSpec {
   const data = byCompany(m, (c) => m.derived[c.ticker].capexOcf);
   const high = data.filter((d) => d.value !== null && d.value >= CAPEX_OCF_WARN).map((d) => d.label);
   const warn = high.length ? `Em ${CAPEX_OCF_WARN}% ou mais (CapEx absorve quase todo o caixa operacional): ${high.join(", ")}.` : `Nenhuma com ${CAPEX_OCF_WARN}% ou mais.`;
-  return { id: "c-capex", title: "CapEx ÷ caixa operacional (último ano fiscal)", unit: "%", data, summary: `${leader(data, "%", 1, "Maior intensidade")} ${warn}` };
+  return { id: "c-capex", title: "CapEx ÷ caixa operacional (últimos 12 meses)", unit: "%", data, summary: `${leader(data, "%", 1, "Maior intensidade")} ${warn}` };
 }
 
 export function cdsChart(m: ViewModel): ChartSpec {
@@ -144,7 +144,7 @@ export function impliedGrowthChart(m: ViewModel): ChartSpec {
 
 export function peForwardChart(m: ViewModel): ChartSpec {
   const data = byCompany(m, (c) => m.derived[c.ticker].valuation.peFwd);
-  return { id: "c-pefwd", title: "P/E forward (consenso)", unit: "x", digits: 1, data, summary: `${leader(data, "x", 1, "Maior múltiplo")} Estimativas de consenso reescaladas ao preço atual; compare com o P/E TTM acima.` };
+  return { id: "c-pefwd", title: "P/E forward (consenso)", unit: "x", digits: 1, data, summary: `${leader(data, "x", 1, "Maior múltiplo")} Consenso de analistas para os próximos 12 meses, reescalado ao preço atual. O lucro projetado é ajustado (não GAAP); o P/E TTM usa lucro GAAP.` };
 }
 
 export function earningsQualityChart(m: ViewModel): ChartSpec {
