@@ -55,7 +55,7 @@ As **entradas** dos cálculos do front-end ficam em `fundamentals.json` sob `der
 - `oneOffTTM` — ajustes de itens não recorrentes para o P/E core;
 - `dcfAssumptions` — WACC, crescimento terminal e horizonte do DCF reverso.
 
-**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS` e `oneOffTTM` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
+**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS`, `oneOffTTM` e `dividendPS` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
 
 O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/Vendas, EV/EBITDA, crescimento implícito, CapEx/OCF, PD implícita de CDS e P/E forward a cada carregamento; por isso os arquivos de dados guardam apenas dados reportados + entradas, sem múltiplos "congelados".
 
@@ -68,7 +68,8 @@ O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/V
 - **Qualidade do lucro** — compara lucro **operacional** (o negócio) com lucro **líquido GAAP** do trimestre. O sinal automático acende quando o líquido supera 1,5× o operacional (ex.: Alphabet, Amazon e Tesla no 2T'26).
 - **Caixa líquido** = caixa + títulos negociáveis − dívida financiada (exclui arrendamentos e participações não negociáveis). **EV** = market cap − caixa líquido.
 - **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC 9%, crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Amazon e Tesla).
-- **Regra dos 40** = crescimento de receita (a/a) + margem de FCF (FCF ÷ receita), FY2025.
+- **Regra dos 40** = crescimento da receita (últimos 12 meses contra os 12 anteriores) + margem de FCF (FCF ÷ receita, 12 meses).
+- **Dividend yield** = `derived.dividendPS` (último dividendo trimestral × 4, com data-ex e fonte) ÷ preço do dia.
 - **CapEx ÷ OCF** = CapEx ÷ (FCF + CapEx), FY2025 (OCF aproximado; arrendamentos financeiros fora do CapEx). Acima de ~80% o investimento absorve quase todo o caixa operacional.
 - **PD 5a implícita (CDS)** ≈ 1 − exp(−5·s/(1−R)), com recuperação R = 40% e taxa de risco constante. É neutra ao risco (inclui prêmio de risco/liquidez), portanto tende a superestimar a probabilidade real de default — serve para comparar empresas, não como previsão.
 - **P/E forward** — consenso de agregadores (aprox. ago/2026); a definição varia entre fontes (NTM vs FY2027) — usar como ordem de grandeza.
