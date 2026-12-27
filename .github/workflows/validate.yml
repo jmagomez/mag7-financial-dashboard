@@ -1,9 +1,13 @@
 name: Validar dados
 
+# Alarme rápido (segundos) dos commits de dado na main. No PR, o job "Dados + Python" do ci.yml faz as mesmas checagens.
 on:
   push:
-  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
