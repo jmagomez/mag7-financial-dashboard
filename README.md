@@ -51,11 +51,12 @@ As **entradas** dos cálculos do front-end ficam em `fundamentals.json` sob `der
 - `balanceQ2_2026` — caixa + títulos negociáveis e dívida financiada por empresa (para caixa líquido e EV); guarda `{cash, debt, asOf, tier, source}`;
 - `cloudSegmentsQ2_2026` — receita e crescimento dos segmentos de nuvem/IA;
 - `fcfTTM` — FCF TTM das 7 empresas, usado como ponto de partida do DCF reverso **e como base do FCF yield exibido**;
-- `fwdPE` — P/E forward de consenso de ago/2026 (referência); `ebitdaImplB` — EBITDA TTM dos filings (resultado operacional + depreciação e amortização) usado como denominador do EV/EBITDA; `fwdEPS` — LPA forward implícito, denominador do P/E forward reescalado ao snapshot atual;
+- `ocfTTM` e `capexTTM` — fluxo de caixa operacional e compras de imobilizado (bruto) dos últimos 12 meses; o validador confere OCF − CapEx com o `fcfTTM` auditado (`fcfAdjB` guarda a diferença de definição da Amazon e da Meta);
+- `fwdPE` — P/E forward de consenso de 24/12/2026 (StockAnalysis, dados da S&P Global); `ebitdaImplB` — EBITDA TTM dos filings (resultado operacional + depreciação e amortização) usado como denominador do EV/EBITDA; `fwdEPS` — LPA forward implícito, denominador do P/E forward reescalado ao snapshot atual;
 - `oneOffTTM` — ajustes de itens não recorrentes para o P/E core;
 - `dcfAssumptions` — WACC, crescimento terminal e horizonte do DCF reverso.
 
-**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS`, `oneOffTTM` e `dividendPS` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
+**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS`, `oneOffTTM`, `dividendPS`, `ocfTTM` e `capexTTM` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
 
 O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/Vendas, EV/EBITDA, crescimento implícito, CapEx/OCF, PD implícita de CDS e P/E forward a cada carregamento; por isso os arquivos de dados guardam apenas dados reportados + entradas, sem múltiplos "congelados".
 
@@ -64,15 +65,15 @@ O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/V
 - **Anos fiscais** — as 7 empresas têm calendários diferentes. `FY2025` = o ano fiscal rotulado 2025 por cada uma. `Q2 2026` = trimestre-calendário Abr–Jun 2026, alinhado entre todas (Apple = Q3 FY26, Microsoft = Q4 FY26, Nvidia = Q2 FY27; demais = Q2 2026).
 - **P/E TTM (GAAP)** = market cap do snapshot de preços (`meta.marketSnapshot`) ÷ lucro líquido GAAP dos últimos 4 trimestres.
 - **P/E core** = P/E TTM excluindo itens não recorrentes (`derived.oneOffTTM`, nível `derived`: ajuste estimado), sobretudo ganhos NÃO realizados com participações (mark-to-market). Aproximado, líquido de impostos estimado.
-- **FCF yield** = `derived.fcfTTM` (campo `value`) ÷ market cap. Todas as 7 empresas têm `fcfTTM` (Amazon −US$ 7,6 bi; Tesla US$ 5,8 bi); se alguma ficar sem, o painel mostra o valor declarado e sinaliza como não auditado.
+- **FCF yield** = `derived.fcfTTM` (campo `value`) ÷ market cap. Todas as 7 empresas têm `fcfTTM` (Amazon −US$ 42,4 bi; Tesla US$ 3,3 bi); se alguma ficar sem, o painel mostra o valor declarado e sinaliza como não auditado.
 - **Qualidade do lucro** — compara lucro **operacional** (o negócio) com lucro **líquido GAAP** do trimestre. O sinal automático acende quando o líquido supera 1,5× o operacional (ex.: Alphabet, Amazon e Tesla no 2T'26).
 - **Caixa líquido** = caixa + títulos negociáveis − dívida financiada (exclui arrendamentos e participações não negociáveis). **EV** = market cap − caixa líquido.
-- **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC 9%, crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Amazon e Tesla).
+- **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC por empresa, de `derived.waccInputs`; crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Amazon e Tesla).
 - **Regra dos 40** = crescimento da receita (últimos 12 meses contra os 12 anteriores) + margem de FCF (FCF ÷ receita, 12 meses).
 - **Dividend yield** = `derived.dividendPS` (último dividendo trimestral × 4, com data-ex e fonte) ÷ preço do dia.
-- **CapEx ÷ OCF** = CapEx ÷ (FCF + CapEx), FY2025 (OCF aproximado; arrendamentos financeiros fora do CapEx). Acima de ~80% o investimento absorve quase todo o caixa operacional.
+- **CapEx ÷ OCF** = `derived.capexTTM` ÷ `derived.ocfTTM`, últimos 12 meses (CapEx bruto, sem arrendamentos financeiros). Acima de ~80% o investimento absorve quase todo o caixa operacional; acima de 100%, supera o caixa gerado. **Intensidade de CapEx** = `capexTTM` ÷ receita dos últimos 4 trimestres.
 - **PD 5a implícita (CDS)** ≈ 1 − exp(−5·s/(1−R)), com recuperação R = 40% e taxa de risco constante. É neutra ao risco (inclui prêmio de risco/liquidez), portanto tende a superestimar a probabilidade real de default — serve para comparar empresas, não como previsão.
-- **P/E forward** — consenso de agregadores (aprox. ago/2026); a definição varia entre fontes (NTM vs FY2027) — usar como ordem de grandeza.
+- **P/E forward** = preço do dia ÷ `derived.fwdEPS` (LPA implícito no Forward PE publicado em 24/12/2026, mesma fonte e data para as 7). O LPA projetado é ajustado (não GAAP), enquanto o P/E TTM é GAAP: os dois não são diretamente comparáveis.
 - **CDS** — cotações pontuais de imprensa (dado proprietário, sem série histórica pública consistente). Apple e Tesla ficam "n/d".
 
 ### Checagem de consistência (automática)
@@ -87,7 +88,7 @@ O histórico recente de checagens fica em `meta.cdsLog` de `data.json` (lista de
 
 - Preços, pesos e market cap: **snapshot em `meta.marketSnapshot`** (atualizado a cada pregão pela rotina diária). Preço de fechamento (StockAnalysis, conferido com outras fontes) × ações reportadas na capa do último 10-Q/10-K (`derived.sharesOut`); pesos = market cap ÷ total. O chip do cabeçalho mostra a idade; atualize para manter P/E, EV e FCF yield coerentes.
 - Resultados trimestrais/anuais: releases oficiais e SEC (10-Q/8-K).
-- EV/EBITDA e P/E forward: **reescalados** ao snapshot de preços — `derived.ebitdaImplB` (EBITDA TTM calculado dos filings até o 3T 2026) e `derived.fwdEPS` (LPA forward implícito no consenso de ago/2026; ambos nível `derived`, com data e fonte por empresa no formato v2) ficam constantes até a próxima atualização; o painel divide o EV/preço atual por eles. Revisões de consenso posteriores a ago/2026 NÃO estão incorporadas e as definições de D&A diferem entre empresas (ver `derived.multiplesNote`).
+- EV/EBITDA e P/E forward: **reescalados** ao snapshot de preços — `derived.ebitdaImplB` (EBITDA TTM calculado dos filings até o 3T 2026) e `derived.fwdEPS` (LPA forward implícito no consenso de 24/12/2026; ambos nível `derived`, com data e fonte por empresa no formato v2) ficam constantes até a próxima atualização; o painel divide o EV/preço atual por eles. Revisões de consenso posteriores a 24/12/2026 NÃO estão incorporadas e as definições de D&A diferem entre empresas (ver `derived.multiplesNote`).
 - CDS: cotações pontuais de imprensa, datadas por emissor em `meta.cdsAsOf` e nas notas de crédito.
 
 ## Automação
