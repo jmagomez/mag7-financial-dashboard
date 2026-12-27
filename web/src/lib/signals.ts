@@ -162,7 +162,7 @@ export function checks(a: AuditInput): Check[] {
   rows.push({ title: `Cotações de CDS com ≤ ${CDS_STALE_AFTER_DAYS} dias e datadas`, ok: old.length === 0 && semData.length === 0, detail: cdsDetail || "Todas datadas e recentes" });
 
   if (a.snapshotCount === null) rows.push({ title: "Snapshots diários acumulados (history/snapshots.json)", ok: false, detail: "Arquivo indisponível" });
-  else rows.push({ title: "Snapshots diários acumulados (history/snapshots.json)", ok: a.snapshotCount >= 2, detail: `${a.snapshotCount} snapshot(s)${a.snapshotLast ? ` · último ${fmtDateFull(a.snapshotLast)}` : ""}` });
+  else rows.push({ title: "Snapshots diários acumulados (history/snapshots.json)", ok: a.snapshotCount >= 2, detail: `${a.snapshotCount} ${a.snapshotCount === 1 ? "snapshot" : "snapshots"}${a.snapshotLast ? ` · último ${fmtDateFull(a.snapshotLast)}` : ""}` });
   return rows;
 }
 

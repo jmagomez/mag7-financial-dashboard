@@ -9,7 +9,7 @@ Painel voltado a análise financeira de empresas de tecnologia em nível profiss
 
 ## Abas
 
-- **Indicadores** — receita, margem líquida, crescimento a/a e market cap (alternando FY2025 × 2T 2026); **sinais automáticos** (alerta de CDS > 100 bps, qualidade do lucro, maior pressão de CapEx, balanço com caixa líquido negativo); motor de nuvem/IA (receita por segmento) e tabela comparativa ordenável.
+- **Indicadores** — receita, margem líquida, crescimento a/a e market cap (alternando FY2025 × 3T 2026); **sinais automáticos** (alerta de CDS > 100 bps, qualidade do lucro, maior pressão de CapEx, balanço com caixa líquido negativo); motor de nuvem/IA (receita por segmento) e tabela comparativa ordenável.
 - **Valuation** — P/E TTM vs P/E core, EV/EBITDA, FCF yield (recalculado a partir do FCF TTM), dividend yield, **qualidade do lucro (operacional vs GAAP)**, crescimento × valuation (bolha), Regra dos 40, caixa líquido, DCF reverso ("o que está no preço") e P/E forward, mais tabela de múltiplos.
 - **Histórico** — receita, lucro líquido, margem (10 trimestres, Q1'24–Q2'26) e FCF anual.
 - **Crédito & CapEx** — tendência de CDS (snapshots diários), data da cotação por emissor, CapEx anual, intensidade de CapEx, **pressão de CapEx sobre o caixa operacional (CapEx ÷ OCF)**, ratings, níveis recentes de CDS com linha de alerta de 100 bps, **PD de 5 anos implícita no CDS** (com Oracle e CoreWeave como referência), leitura crítica e histórico de verificações de CDS.
@@ -40,8 +40,8 @@ Botão **Exportar dados (CSV)** gera um arquivo com todas as métricas, inclusiv
 | `src/validate.py` | Validador de `data.json` + `fundamentals.json` e snapshots (erros de estrutura e de consistência com o snapshot e entre rótulos trimestrais; avisos de dado velho, trimestre defasado nos textos fixos de `web/src/ui/` e sigla fora do glossário). |
 | `src/send_email.py` | E-mail executivo diário (SMTP). Pula `[skip-email]` e aplica a trava diária. `--dry-run` gera `preview.html`. |
 | `.github/workflows/enviar-dashboard.yml` | Action existente: executa `src/send_email.py` em push que altere `data.json`. |
-| `.github/workflows/validate.yml` | CI: validação + dry-run do e-mail em todo push/PR. |
-| `.github/workflows/ci.yml` | CI completo em todo push/PR: **Dados + Python** (`ruff`, `validate.py`, `pytest`, dry-run do e-mail), **Web** (tipos, 172 testes, build) e **E2E** (Playwright + axe) com Lighthouse. Um commit de dados da rotina diária também passa por ele. |
+| `.github/workflows/validate.yml` | Validação + dry-run do e-mail em push na `main` (alarme rápido dos commits de dado). |
+| `.github/workflows/ci.yml` | CI completo em todo PR e em push na `main`: **Dados + Python** (`ruff`, `validate.py`, `pytest`, dry-run do e-mail), **Web** (tipos, testes, build) e **E2E** (Playwright + axe) com Lighthouse. Um commit de dados da rotina diária também passa por ele. |
 | `.github/workflows/pages.yml` | Publica `web/` e os JSONs no GitHub Pages quando `web/`, `data.json`, `fundamentals.json`, `glossary.json` ou `history/` mudam em `main`. |
 
 ### `fundamentals.json` → bloco `derived` (fonte única auditável)
@@ -62,13 +62,13 @@ O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/V
 
 ## Metodologia
 
-- **Anos fiscais** — as 7 empresas têm calendários diferentes. `FY2025` = o ano fiscal rotulado 2025 por cada uma. `Q2 2026` = trimestre-calendário Abr–Jun 2026, alinhado entre todas (Apple = Q3 FY26, Microsoft = Q4 FY26, Nvidia = Q2 FY27; demais = Q2 2026).
+- **Anos fiscais** — as 7 empresas têm calendários diferentes. `FY2025` = o ano fiscal rotulado 2025 por cada uma. `Q3 2026` = trimestre-calendário Jul–Set 2026, alinhado entre todas (Apple = Q4 FY26, Microsoft = Q1 FY27, Nvidia = Q3 FY27, enc. 25/10; demais = Q3 2026).
 - **P/E TTM (GAAP)** = market cap do snapshot de preços (`meta.marketSnapshot`) ÷ lucro líquido GAAP dos últimos 4 trimestres.
 - **P/E core** = P/E TTM excluindo itens não recorrentes (`derived.oneOffTTM`, nível `derived`: ajuste estimado), sobretudo ganhos NÃO realizados com participações (mark-to-market). Aproximado, líquido de impostos estimado.
 - **FCF yield** = `derived.fcfTTM` (campo `value`) ÷ market cap. Todas as 7 empresas têm `fcfTTM` (Amazon −US$ 42,4 bi; Tesla US$ 3,3 bi); se alguma ficar sem, o painel mostra o valor declarado e sinaliza como não auditado.
-- **Qualidade do lucro** — compara lucro **operacional** (o negócio) com lucro **líquido GAAP** do trimestre. O sinal automático acende quando o líquido supera 1,5× o operacional (ex.: Alphabet, Amazon e Tesla no 2T'26).
+- **Qualidade do lucro** — compara lucro **operacional** (o negócio) com lucro **líquido GAAP** do trimestre. O sinal automático acende quando o líquido supera 1,5× o operacional (ex.: Alphabet, Amazon e Tesla no 2T'26; nenhuma no 3T'26).
 - **Caixa líquido** = caixa + títulos negociáveis − dívida financiada (exclui arrendamentos e participações não negociáveis). **EV** = market cap − caixa líquido.
-- **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC por empresa, de `derived.waccInputs`; crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Amazon e Tesla).
+- **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC por empresa, de `derived.waccInputs`; crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Alphabet, Amazon e Tesla).
 - **Regra dos 40** = crescimento da receita (últimos 12 meses contra os 12 anteriores) + margem de FCF (FCF ÷ receita, 12 meses).
 - **Dividend yield** = `derived.dividendPS` (último dividendo trimestral × 4, com data-ex e fonte) ÷ preço do dia.
 - **CapEx ÷ OCF** = `derived.capexTTM` ÷ `derived.ocfTTM`, últimos 12 meses (CapEx bruto, sem arrendamentos financeiros). Acima de ~80% o investimento absorve quase todo o caixa operacional; acima de 100%, supera o caixa gerado. **Intensidade de CapEx** = `capexTTM` ÷ receita dos últimos 4 trimestres.

@@ -21,7 +21,9 @@ async function getJson<T>(name: string): Promise<T> {
 
 function render(): void {
   if (!root) return;
-  root.replaceChildren(mount(appView(state, parseRoute(location.hash))));
+  // Data em Nova York: a etiqueta de preços conta pregões da NYSE ("en-CA" escreve AAAA-MM-DD).
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  root.replaceChildren(mount(appView(state, parseRoute(location.hash), today)));
   // Tabelas que rolam na horizontal precisam ser alcançáveis pelo teclado (axe: scrollable-region-focusable).
   root.querySelectorAll<HTMLElement>(".tw").forEach((el) => {
     el.tabIndex = 0;
@@ -77,7 +79,7 @@ loadModel()
   })
   .finally(render);
 
-// Atualização: ao voltar à aba ou à rede (no máx. a cada 5 min; o relógio só limita a frequência, nunca decide a idade do dado).
+// Atualização: ao voltar à aba ou à rede (no máx. a cada 5 min; aqui o relógio só limita a frequência).
 // Se falhar, o último arquivo bom continua na tela e o estado "obsoleto" aparece; se der certo, o aviso some.
 const REFRESH_MIN_MS = 5 * 60_000;
 let lastTry = Date.now();

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fmtNum } from "../lib/format.ts";
+import { dot, fmtNum, fmtUnit } from "../lib/format.ts";
 import type { DailyFile, FundamentalsFile } from "../lib/merge.ts";
 import { toHtml } from "../lib/vdom.ts";
 import { chartFrame, ranked } from "./chart-frame.ts";
@@ -38,7 +38,7 @@ test("CDS defasado fica esmaecido, fora do ranking e fora do resumo", () => {
   assert.deepEqual(order.slice(0, 2), ["Ref <b> (ref.)", "Alfa <script>x</script>"]); // atuais, em ordem desc
   assert.equal(order[2], "Beta"); // defasado depois, mesmo valendo 500
   assert.ok(spec.summary.includes("Maior CDS atual: Ref <b> (ref.)"));
-  assert.ok(spec.summary.includes("1 nível(is) com mais de 30 dias"));
+  assert.ok(spec.summary.includes("1 nível com mais de 30 dias"));
 });
 
 test("P/E com lucro ≤ 0 vira n/d, nunca zero", () => {
@@ -61,6 +61,16 @@ test("ChartFrame sempre entrega resumo, SVG rotulado e tabela com os mesmos iten
   assert.ok(html.includes("<table>"));
   assert.equal((html.match(/<th scope="row">/g) ?? []).length, 3);
   assert.ok(html.includes("defasado · 29/07 · 103 d"));
+});
+
+test("fmtUnit: unidade na posição do português; dot não duplica o ponto de a.a.", () => {
+  assert.equal(fmtUnit(43.2, 1, "%"), "43,2%");
+  assert.equal(fmtUnit(36.7, 1, "x"), "36,7x");
+  assert.equal(fmtUnit(131.8, 1, "US$ bi"), "US$ 131,8 bi");
+  assert.equal(fmtUnit(1294, 0, "bps"), "1.294 bps");
+  assert.equal(fmtUnit(null, 1, "US$ bi"), "n/d");
+  assert.equal(dot(fmtUnit(25.8, 1, "% a.a.")), "25,8% a.a.");
+  assert.equal(dot("43,2%"), "43,2%.");
 });
 
 test("fmtNum em pt-BR e n/d", () => {

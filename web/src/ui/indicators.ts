@@ -1,5 +1,5 @@
 /** Aba Indicadores: seletor de período, KPIs, gráficos do período, tabela comparativa ordenável e notas por empresa. */
-import { fmtDate, fmtNum } from "../lib/format.ts";
+import { dot, fmtDate, fmtNum, fmtUnit } from "../lib/format.ts";
 import { kpis, priceDeltas, sortRows, type IndRow } from "../lib/indicators.ts";
 import { indHash, PERIODS, SORT_KEYS, type Period, type Route, type SortKey } from "../lib/router.ts";
 import { h, type VNode } from "../lib/vdom.ts";
@@ -34,7 +34,7 @@ export function kpiBlock(m: ViewModel, period: Period): VNode {
 
 function leader(data: BarDatum[], unit: string, digits: number, what: string): string {
   const top = ranked(data).find((d) => d.value !== null);
-  return top && top.value !== null ? `${what}: ${top.label}, ${fmtNum(top.value, digits)} ${unit}.` : "Sem dados válidos.";
+  return top && top.value !== null ? dot(`${what}: ${top.label}, ${fmtUnit(top.value, digits, unit)}`) : "Sem dados válidos.";
 }
 
 type Pick = (r: IndRow, p: Period) => number | null;

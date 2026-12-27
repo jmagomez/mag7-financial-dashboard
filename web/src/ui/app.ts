@@ -1,5 +1,5 @@
 import { fmtDate, fmtDateFull } from "../lib/format.ts";
-import { quarterChip, tradingDays, type Chip } from "../lib/freshness.ts";
+import { quarterChip, refDate, tradingDays, type Chip } from "../lib/freshness.ts";
 import { HIST_METRICS, metricHash, TABS, tabHash, type Route } from "../lib/router.ts";
 import { h, type VNode } from "../lib/vdom.ts";
 import { capexIntensityChart, capexOcfChart, cdsChart, cloudChart, divYieldChart, earningsQualityChart, evEbitdaChart, fcfYieldChart, impliedGrowthChart, marketCapChart, netCashChart, peChart, peForwardChart, rule40Chart } from "./charts.ts";
@@ -17,11 +17,12 @@ import type { ViewModel } from "./model.ts";
 
 export type State = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; model: ViewModel; refreshError?: string };
 
-function priceChip(m: ViewModel): Chip {
-  const n = tradingDays(m.marketSnapshot, m.generated);
+/** Idade dos preços em pregões. Conta até hoje: se a rotina parar, a etiqueta envelhece sozinha. */
+function priceChip(m: ViewModel, today?: string): Chip {
+  const n = tradingDays(m.marketSnapshot, refDate(m.generated, today));
   const level = n <= 1 ? "fresh" : n <= 3 ? "aging" : "stale";
   const word = level === "fresh" ? "atual" : level === "aging" ? "atenção" : "defasado";
-  return { level, text: `${word} · preços de ${fmtDate(m.marketSnapshot)} · ${n} pregão(ões)` };
+  return { level, text: `${word} · preços de ${fmtDate(m.marketSnapshot)} · ${n === 0 ? "último pregão" : n === 1 ? "1 pregão desde então" : `${n} pregões desde então`}` };
 }
 
 /** Aviso de dado obsoleto: a atualização falhou, mas o último arquivo carregado segue na tela (com a data dele). */
@@ -93,7 +94,7 @@ function panel(route: Route, m: ViewModel): VNode {
   }
 }
 
-export function appView(state: State, route: Route): VNode {
+export function appView(state: State, route: Route, today?: string): VNode {
   const tab = route.tab;
   const body =
     state.status === "loading"
@@ -101,7 +102,7 @@ export function appView(state: State, route: Route): VNode {
       : state.status === "error"
         ? h("p", { role: "alert", class: "err" }, `Não foi possível carregar os dados: ${state.message}`)
         : panel(route, state.model);
-  const chip = state.status === "ready" ? priceChip(state.model) : null;
+  const chip = state.status === "ready" ? priceChip(state.model, today) : null;
   const qchip = state.status === "ready" ? quarterChip(state.model.quarterLabel, state.model.generated) : null;
   const stale = staleNotice(state);
   return h(

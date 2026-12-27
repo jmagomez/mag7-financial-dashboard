@@ -133,7 +133,7 @@ test("blocos: texto injetado em achados/eventos é escapado; nada de innerHTML",
   assert.ok(!html.includes("<script>x") && !html.includes("<img") && !html.includes("<b>evento"));
   assert.ok(html.includes("&lt;script&gt;") && html.includes("&lt;b&gt;evento"));
   assert.ok(html.includes("(atenção)")); // o tom aparece em palavra, não só em cor
-  assert.ok(html.includes("1 alta(s) de 1"));
+  assert.ok(html.includes("1 de 1 com severidade alta"));
   assert.ok(html.includes("⚠ atenção")); // FCF TTM ausente reprova a checagem
   assert.equal(auditBlock(buildModel({ ...daily, meta: { ...daily.meta, audit: [] } }, fund, null)), null);
 });
