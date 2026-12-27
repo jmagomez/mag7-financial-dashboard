@@ -5,7 +5,7 @@ from datetime import date
 import common as C
 import validate
 
-HOJE = date(2026, 11, 13)
+HOJE = date(2026, 12, 27)
 
 
 def _check(der, today=HOJE):
@@ -43,9 +43,9 @@ def test_tier_invalido_data_ruim_e_fonte_sem_https():
 
 def test_data_no_futuro_e_erro_e_dado_velho_e_aviso():
     der = _real()
-    der["fcfTTM"]["MSFT"]["asOf"] = "2026-12-01"
+    der["fcfTTM"]["MSFT"]["asOf"] = "2027-01-15"
     errs, _ = _check(der)
-    assert any("fcfTTM.MSFT.asOf 2026-12-01 está no futuro" in e for e in errs)
+    assert any("fcfTTM.MSFT.asOf 2027-01-15 está no futuro" in e for e in errs)
     errs, warns = _check(_real(), today=date(2027, 6, 1))
     assert errs == []
     assert any("fcfTTM.AAPL" in w for w in warns)

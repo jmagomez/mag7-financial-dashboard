@@ -103,7 +103,7 @@ PRICE_SRC_MARK = "$priceSource"   # marcador em fundamentals.sources: posição 
 
 
 # Blocos de `derived` com um número por empresa, todos no formato v2 {value, asOf, tier, source} (Fase 3).
-SCALAR_DERIVED = ("fcfTTM", "fwdPE", "ebitdaImplB", "fwdEPS", "oneOffTTM")
+SCALAR_DERIVED = ("fcfTTM", "fwdPE", "ebitdaImplB", "fwdEPS", "oneOffTTM", "dividendPS")
 
 
 def value_of(x):
