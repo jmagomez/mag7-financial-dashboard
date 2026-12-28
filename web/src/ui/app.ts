@@ -1,5 +1,5 @@
 import { fmtDate, fmtDateFull } from "../lib/format.ts";
-import { quarterChip, refDate, tradingDays, type Chip } from "../lib/freshness.ts";
+import { isTradingDay, quarterChip, refDate, tradingDays, type Chip } from "../lib/freshness.ts";
 import { HIST_METRICS, metricHash, TABS, tabHash, type Route } from "../lib/router.ts";
 import { h, type VNode } from "../lib/vdom.ts";
 import { capexIntensityChart, capexOcfChart, cdsChart, cloudChart, divYieldChart, earningsQualityChart, evEbitdaChart, fcfYieldChart, impliedGrowthChart, marketCapChart, netCashChart, peChart, peForwardChart, rule40Chart } from "./charts.ts";
@@ -17,12 +17,15 @@ import type { ViewModel } from "./model.ts";
 
 export type State = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; model: ViewModel; refreshError?: string };
 
-/** Idade dos preços em pregões. Conta até hoje: se a rotina parar, a etiqueta envelhece sozinha. */
+/** Idade dos preços em pregões. Conta até hoje: se a rotina parar, a etiqueta envelhece sozinha.
+ * O pregão do próprio dia entra na conta antes de fechar; por isso o texto diz que ele está incluído. */
 function priceChip(m: ViewModel, today?: string): Chip {
-  const n = tradingDays(m.marketSnapshot, refDate(m.generated, today));
+  const ref = refDate(m.generated, today);
+  const n = tradingDays(m.marketSnapshot, ref);
+  const since = `${n} ${n === 1 ? "pregão" : "pregões"} desde então${isTradingDay(ref) ? `, contando o de ${fmtDate(ref)}` : ""}`;
   const level = n <= 1 ? "fresh" : n <= 3 ? "aging" : "stale";
   const word = level === "fresh" ? "atual" : level === "aging" ? "atenção" : "defasado";
-  return { level, text: `${word} · preços de ${fmtDate(m.marketSnapshot)} · ${n === 0 ? "último pregão" : n === 1 ? "1 pregão desde então" : `${n} pregões desde então`}` };
+  return { level, text: `${word} · preços de ${fmtDate(m.marketSnapshot)} · ${n === 0 ? "último pregão" : since}` };
 }
 
 /** Aviso de dado obsoleto: a atualização falhou, mas o último arquivo carregado segue na tela (com a data dele). */

@@ -33,13 +33,18 @@ const NYSE_CLOSED = new Set([
 /** Data usada para a idade dos preços: a mais recente entre a do arquivo e a do leitor (relógio atrasado não rejuvenesce o dado). */
 export const refDate = (generated: string, today?: string): string => (today && today > generated ? today : generated);
 
-/** Pregões da NYSE em (from, to]: dias de semana menos os feriados de NYSE_CLOSED. */
+function isTradingTime(t: number): boolean {
+  const wd = new Date(t).getUTCDay();
+  return wd !== 0 && wd !== 6 && !NYSE_CLOSED.has(new Date(t).toISOString().slice(0, 10));
+}
+
+/** Há pregão da NYSE nesta data? */
+export const isTradingDay = (iso: string): boolean => isTradingTime(toUtc(iso));
+
+/** Pregões da NYSE em (from, to]: dias de semana menos os feriados de NYSE_CLOSED. Inclui o de `to`, mesmo que ainda não tenha fechado. */
 export function tradingDays(from: string, to: string): number {
   let n = 0;
-  for (let t = toUtc(from) + DAY; t <= toUtc(to); t += DAY) {
-    const wd = new Date(t).getUTCDay();
-    if (wd !== 0 && wd !== 6 && !NYSE_CLOSED.has(new Date(t).toISOString().slice(0, 10))) n++;
-  }
+  for (let t = toUtc(from) + DAY; t <= toUtc(to); t += DAY) if (isTradingTime(t)) n++;
   return n;
 }
 

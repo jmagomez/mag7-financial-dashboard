@@ -45,6 +45,8 @@ def fmt(v, d=0, suf=""):
     if v is None:
         return "n/d"
     s = f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    if s.startswith("-") and not s.strip("-0,."):
+        s = s[1:]  # arredondou a zero: "-0,0%" anunciaria uma queda que não aparece
     return s + suf
 
 
