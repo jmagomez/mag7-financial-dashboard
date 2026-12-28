@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ageChip, ageDays, levelOf, quarterChip, quarterEnd, refDate, tradingDays } from "./freshness.ts";
+import { ageChip, ageDays, isTradingDay, levelOf, quarterChip, quarterEnd, refDate, tradingDays } from "./freshness.ts";
 
 test("ageDays em dias de calendário", () => {
   assert.equal(ageDays("2026-07-29", "2026-11-09"), 103);
@@ -17,6 +17,12 @@ test("tradingDays desconta feriado da NYSE", () => {
   assert.equal(tradingDays("2026-12-24", "2026-12-27"), 0); // Natal na sexta e fim de semana
   assert.equal(tradingDays("2026-12-24", "2026-12-28"), 1);
   assert.equal(tradingDays("2026-12-31", "2027-01-04"), 1); // 1º de janeiro
+});
+
+test("isTradingDay: feriado e fim de semana não têm pregão", () => {
+  assert.equal(isTradingDay("2026-12-28"), true);
+  assert.equal(isTradingDay("2026-12-25"), false);
+  assert.equal(isTradingDay("2026-12-27"), false);
 });
 
 test("refDate: a data mais recente; relógio atrasado ou ausente não rejuvenesce o dado", () => {

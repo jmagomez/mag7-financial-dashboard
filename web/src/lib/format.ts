@@ -1,6 +1,6 @@
 const cache = new Map<number, Intl.NumberFormat>();
 
-/** Número em pt-BR com `digits` casas; null/NaN/∞ viram "n/d" (nunca um zero que pareça dado). */
+/** Número em pt-BR com `digits` casas; null/NaN/∞ viram "n/d" (nunca um zero que pareça dado). O que arredonda a zero sai sem "-". */
 export function fmtNum(n: number | null | undefined, digits = 1): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "n/d";
   let f = cache.get(digits);
@@ -8,7 +8,7 @@ export function fmtNum(n: number | null | undefined, digits = 1): string {
     f = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
     cache.set(digits, f);
   }
-  return f.format(n);
+  return f.format(n).replace(/^-(?=[0.,]+$)/, "");
 }
 
 /** Número com a unidade como se escreve em português: "43,2%", "36,7x", "US$ 131,8 bi", "1.294 bps". */
