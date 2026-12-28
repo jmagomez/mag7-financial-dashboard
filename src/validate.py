@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta
 from common import (
     CDS_LOG_KEEP,
     NAMES,
+    PRICE_JUMP_PCT,
     SBC_MAX_DAYS,
     SHARES_ANCHOR_MAX_DAYS,
     SHARES_DIVERGENCE_WARN,
@@ -88,6 +89,34 @@ def check_provenance(m, today):
             ad = pdate(a.get("date") or "", "provenance.marketCapB.anchor.date")
             if ad and (today - ad).days > SHARES_ANCHOR_MAX_DAYS:
                 warn(f"market cap usa ações com capa de {a['date']} ({a.get('source')}, {(today-ad).days} dias): atualizar derived.sharesOut com o 10-Q/10-K mais novo")
+
+
+def check_jumps(comps, refs, hs, trade):
+    """Saltos suspeitos de preço e CDS contra o último pregão ANTERIOR ao publicado.
+
+    Até 28/12/2026 a comparação era com o último snapshot do arquivo, que daily.py grava junto com data.json:
+    o valor era comparado com ele mesmo e o alarme nunca disparava na rotina diária.
+    """
+    def last(key):
+        return next((s for s in reversed(hs) if s.get(key) and s["date"] < trade), None)
+    day = next((s for s in hs if s["date"] == trade), {})
+    declared, declared_cds = day.get("jump") or [], day.get("jumpCds") or []
+    ls = last("prices")
+    if ls:
+        for c in comps:
+            p0 = ls["prices"].get(c["ticker"])
+            if p0 and abs(c["price"] / p0 - 1) * 100 > PRICE_JUMP_PCT and c["ticker"] not in declared:
+                err(f"{c['ticker']}: preço {c['price']} varia {(c['price']/p0-1)*100:+.0f}% vs snapshot {ls['date']} — digitação, desdobramento ou dividendo em ações? "
+                    "Se for real, confira derived.sharesOut e declare \"jump\" no delta")
+    lc = last("cds")
+    if lc:
+        for t, v in lc["cds"].items():
+            cur = next((c["cds"] for c in comps if c["ticker"] == t), refs.get(t, {}).get("cds"))
+            if cur and v:
+                if (cur / v > 2 or cur / v < 0.5) and t not in declared_cds:
+                    err(f"CDS {t}: {v} → {cur} bps (dobrou ou caiu à metade vs snapshot {lc['date']}) — erro de digitação? Se for real, declare cds.{t}.jump = true no delta")
+                elif abs(cur / v - 1) > 0.25:
+                    warn(f"CDS {t}: {v} → {cur} bps ({(cur/v-1)*100:+.0f}% vs snapshot {lc['date']}) — conferir fonte")
 
 
 def check_shares(comps, der):
@@ -463,29 +492,9 @@ def main():
         sd = [pdate(s["date"], "snapshots") for s in hs]
         if None not in sd and sd != sorted(set(sd)):
             err("snapshots: datas duplicadas ou fora de ordem")
-        # saltos suspeitos (erro de digitação) vs. último snapshot anterior com o dado
-        def last(key):
-            for s_ in reversed(hs):
-                if s_.get(key):
-                    return s_
-        ls = last("prices")
-        if ls:
-            for c in comps:
-                p0 = ls["prices"].get(c["ticker"])
-                if p0 and abs(c["price"] / p0 - 1) > 0.25:
-                    err(f"{c['ticker']}: preço {c['price']} varia {(c['price']/p0-1)*100:+.0f}% vs snapshot {ls['date']} — erro de digitação?")
-        lc = last("cds")
-        if lc:
-            for t, v in lc["cds"].items():
-                cur = next((c["cds"] for c in comps if c["ticker"] == t), refs.get(t, {}).get("cds"))
-                if cur and v:
-                    ch = abs(cur / v - 1)
-                    if cur / v > 2 or cur / v < 0.5:
-                        err(f"CDS {t}: {v} → {cur} bps (dobrou ou caiu à metade vs snapshot {lc['date']}) — erro de digitação?")
-                    elif ch > 0.25:
-                        warn(f"CDS {t}: {v} → {cur} bps ({(cur/v-1)*100:+.0f}% vs snapshot {lc['date']}) — conferir fonte")
+        check_jumps(comps, refs, hs, m["marketSnapshot"])
         # snapshot é por pregão: deve existir para marketSnapshot (gravado ANTES do commit final de data.json)
-        last_px = last("prices")
+        last_px = next((s_ for s_ in reversed(hs) if s_.get("prices")), None)
         if snap and (not last_px or last_px["date"] < m["marketSnapshot"]):
             err(f"data.json foi para o pregão {m['marketSnapshot']} sem snapshot correspondente em history/snapshots.json (grave o snapshot antes do commit final)")
         for s_ in hs:

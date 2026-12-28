@@ -16,8 +16,10 @@ delta.json (campos opcionais exceto tradeDate e prices):
   "today": "2026-10-23",                        # meta.generated (padrão: hoje em America/Sao_Paulo)
   "prices": {"AAPL": 348.22, ... 7 tickers},    # fechamento
   "cds": {"META": {"bps": 115, "asOf": "2026-10-22"}, "ORCL": {...}},   # SÓ cotações novas e confiáveis
+  # cotação que dobrou ou caiu à metade, conferida: acrescente "jump": true ao ticker em "cds"
   "carried": ["GOOGL"],                        # preço REPETIDO do pregão anterior: fechamento do dia não localizado
   "flat": ["MSFT"],                            # preço igual ao anterior, mas conferido: a ação fechou mesmo assim
+  "jump": ["META"],                             # variação acima de 25% conferida em duas fontes (ver check_jump)
   "snapshotNote": "texto curto com fontes",
   "cdsLog": "texto da checagem (a numeração 'Nª checagem:' é automática)",
   "dailyBrief": {...}, "audit": [...], "catalysts": [...], "cdsNote": "texto completo (opcional)",
@@ -71,6 +73,30 @@ def check_repeated(px, snaps, trade, carried, flat):
                          "sem ele, declare \"carried\"; se a ação fechou mesmo nesse preço, declare \"flat\"")
 
 
+def check_jump(px, snaps, trade, jump):
+    """Recusa variação acima de C.PRICE_JUMP_PCT % contra o pregão anterior que não foi declarada.
+
+    Pode ser digitação, queda real ou desdobramento/dividendo em ações. No último caso o preço cai e as ações
+    sobem: com derived.sharesOut antigo, o market cap sairia pela metade sem nenhum erro de digitação.
+    """
+    unknown = [t for t in jump if t not in C.TICKERS]
+    if unknown:
+        raise SystemExit(f"jump com ticker desconhecido: {unknown}")
+    prev = next((s for s in reversed(snaps) if s.get("prices") and s["date"] < trade), None)
+    if prev is None:
+        return
+    big = {t: (px[t] / prev["prices"][t] - 1) * 100 for t in C.TICKERS if prev["prices"].get(t)}
+    big = {t: v for t, v in big.items() if abs(v) > C.PRICE_JUMP_PCT}
+    wrong = [f"{t} ({v:+.0f}%)" for t, v in big.items() if t not in jump]
+    if wrong:
+        raise SystemExit(f"preço varia mais de {C.PRICE_JUMP_PCT}% contra {prev['date']}: {', '.join(wrong)}. Confira o fechamento e se houve "
+                         "desdobramento ou dividendo em ações; se houve, atualize antes derived.sharesOut e os valores por ação (fwdEPS, dividendPS) "
+                         "em fundamentals.json. Só depois declare \"jump\"")
+    extra = [t for t in jump if t not in big]
+    if extra:
+        raise SystemExit(f"jump só para variação acima de {C.PRICE_JUMP_PCT}%: {extra}")
+
+
 def br(iso):
     return "/".join(reversed(iso.split("-")))
 
@@ -90,8 +116,9 @@ def dump_snaps(doc):
         for k in ("prices", "marketCapB", "cds"):
             if k in s:
                 body.append(f'   "{k}": {one(s[k])}')
-        if s.get("carried"):
-            body.append(f'   "carried": {one(s["carried"])}')
+        for k in ("carried", "jump", "jumpCds"):
+            if s.get(k):
+                body.append(f'   "{k}": {one(s[k])}')
         if s.get("quality"):
             body.append(f'   "quality": {one(s["quality"])}')
         if s.get("note"):
@@ -164,6 +191,8 @@ def apply(d, snaps, delta, fund=None):
         raise SystemExit("tradeDate no futuro")
     carried = delta.get("carried") or []
     check_repeated(px, snaps["snapshots"], trade, carried, delta.get("flat") or [])
+    jump = delta.get("jump") or []
+    check_jump(px, snaps["snapshots"], trade, jump)
 
     # market cap = preço × ações reportadas (milhões ÷ 1000 = bilhões); peso = cap ÷ total.
     # Alphabet e Meta: todas as classes ao preço da ação cotada (a classe B não tem cotação própria).
@@ -194,6 +223,11 @@ def apply(d, snaps, delta, fund=None):
     snap = {"date": trade, "prices": px, "marketCapB": caps, "cds": levels}
     if carried:
         snap["carried"] = sorted(carried)
+    if jump:
+        snap["jump"] = sorted(jump)
+    jump_cds = sorted(t for t, q in (delta.get("cds") or {}).items() if q.get("jump"))
+    if jump_cds:
+        snap["jumpCds"] = jump_cds
     prev = next((x for x in snaps["snapshots"] if x["date"] == trade), {})
     if delta.get("snapshotNote") or prev.get("note"):
         snap["note"] = delta.get("snapshotNote") or prev["note"]
