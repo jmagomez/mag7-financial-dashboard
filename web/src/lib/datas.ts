@@ -20,6 +20,7 @@ export const V2_BLOCKS: readonly (readonly [string, string])[] = [
   ["fcfTTM", "FCF dos últimos 12 meses"],
   ["ocfTTM", "Fluxo de caixa operacional, 12 meses"],
   ["capexTTM", "CapEx, 12 meses"],
+  ["grossMarginTTM", "Margem bruta, 12 meses"],
   ["oneOffTTM", "Itens não recorrentes (ajuste do P/E core)"],
   ["ebitdaImplB", "EBITDA dos últimos 12 meses"],
   ["balanceQ2_2026", "Caixa e dívida financiada"],

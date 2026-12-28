@@ -61,7 +61,7 @@ def test_merge_entrega_formato_antigo_mesmo_com_v2():
 
 
 BLOCOS_V2 = {"fcfTTM": None, "oneOffTTM": "derived", "ebitdaImplB": "derived", "fwdPE": "secondary", "fwdEPS": "derived",
-             "ocfTTM": "secondary", "capexTTM": "secondary"}
+             "ocfTTM": "secondary", "capexTTM": "secondary", "grossMarginTTM": "secondary"}
 
 
 @pytest.mark.parametrize("blk,tier", BLOCOS_V2.items())

@@ -89,3 +89,30 @@ def test_fwd_eps_e_o_preco_da_data_dividido_pelo_fwd_pe():
         preco = precos.get(pe["asOf"], {}).get(t)
         if preco:  # snapshot da data ainda no arquivo
             assert abs(preco / pe["value"] - eps["value"]) <= 0.006, t
+
+
+def _erros(checagem, dado):
+    validate.errors.clear()
+    checagem(dado)
+    return list(validate.errors)
+
+
+def test_margem_bruta_cobre_as_7_e_acompanha_a_data_do_fcf():
+    assert _erros(validate.check_gross_margin, _real()) == []
+    der = _real()
+    der["grossMarginTTM"]["GOOGL"]["asOf"] = "2026-06-30"
+    assert any("grossMarginTTM.GOOGL: data-base" in e for e in _erros(validate.check_gross_margin, der))
+    der = _real()
+    del der["grossMarginTTM"]["META"]
+    assert any("grossMarginTTM.META" in e for e in _erros(validate.check_gross_margin, der))
+
+
+def test_trimestres_somam_a_receita_anual():
+    """Alphabet, 28/12/2026: o 4T25 estava como 113,1 (o certo é 113,8) e o ano como 402,96 (402,84)."""
+    fund = C.load("fundamentals.json")
+    assert _erros(validate.check_receita_anual, fund) == []
+    ruim = copy.deepcopy(fund)
+    g = next(c for c in ruim["companies"] if c["ticker"] == "GOOGL")
+    g["revHistory"][ruim["meta"]["historyLabels"].index("Q4'25")] = 113.1
+    g["annual"]["revenueB"] = 402.96
+    assert any(e.startswith("GOOGL: trimestres somam") for e in _erros(validate.check_receita_anual, ruim))

@@ -52,11 +52,12 @@ As **entradas** dos cálculos do front-end ficam em `fundamentals.json` sob `der
 - `cloudSegmentsQ2_2026` — receita e crescimento dos segmentos de nuvem/IA;
 - `fcfTTM` — FCF TTM das 7 empresas, usado como ponto de partida do DCF reverso **e como base do FCF yield exibido**;
 - `ocfTTM` e `capexTTM` — fluxo de caixa operacional e compras de imobilizado (bruto) dos últimos 12 meses; o validador confere OCF − CapEx com o `fcfTTM` auditado (`fcfAdjB` guarda a diferença de definição da Amazon e da Meta);
+- `grossMarginTTM` — margem bruta (%) dos últimos 12 meses, na mesma data-base do `fcfTTM`;
 - `fwdPE` — P/E forward de consenso de 24/12/2026 (StockAnalysis, dados da S&P Global); `ebitdaImplB` — EBITDA TTM dos filings (resultado operacional + depreciação e amortização) usado como denominador do EV/EBITDA; `fwdEPS` — LPA forward implícito, denominador do P/E forward reescalado ao snapshot atual;
 - `oneOffTTM` — ajustes de itens não recorrentes para o P/E core;
 - `dcfAssumptions` — WACC, crescimento terminal e horizonte do DCF reverso.
 
-**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS`, `oneOffTTM`, `dividendPS`, `ocfTTM` e `capexTTM` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
+**Formato v2 (Fase 3).** `fcfTTM`, `fwdPE`, `ebitdaImplB`, `fwdEPS`, `oneOffTTM`, `dividendPS`, `ocfTTM`, `capexTTM` e `grossMarginTTM` guardam, por empresa, `{value, asOf, tier, source:{label,url}}`: o número, a data a que ele se refere, o nível da fonte (`primary`, `secondary` ou `derived`) e a fonte com link https. `balanceQ2_2026` segue o mesmo princípio, com `cash` e `debt` como chaves diretas. O leitor (`merge()` em `src/common.py` e `unwrapDerived` no painel) entrega só o número ao resto do sistema e **recusa número solto**; o validador exige data, nível e fonte, e o rodapé do painel lista as datas e fontes em "Datas e fontes dos dados trimestrais".
 
 O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/Vendas, EV/EBITDA, crescimento implícito, CapEx/OCF, PD implícita de CDS e P/E forward a cada carregamento; por isso os arquivos de dados guardam apenas dados reportados + entradas, sem múltiplos "congelados".
 

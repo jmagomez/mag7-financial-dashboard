@@ -11,7 +11,7 @@ export function csvTable(m: ViewModel): Cell[][] {
     "Ticker", "Empresa", "Preco_USD", "MarketCap_B", "Peso_pct",
     `Rev_${a}_B`, `RevGrowth_${a}_pct`, `NI_${a}_B`, `NetMargin_${a}_pct`, `EPS_${a}`,
     `Rev_${q}_B`, `RevGrowth_${q}_pct`, `OpInc_${q}_B`, `NI_${q}_B`, `NetMargin_${q}_pct`,
-    "TTM_NI_B", "PE_TTM_GAAP", "PE_core_adj", "PE_forward_consenso", "EV_EBITDA", "DivYield_pct", "FCFYield_pct", "FCF_TTM_B", "GrossMargin_pct",
+    "TTM_NI_B", "PE_TTM_GAAP", "PE_core_adj", "PE_forward_consenso", "EV_EBITDA", "DivYield_pct", "FCFYield_pct", "FCF_TTM_B", "GrossMargin_TTM_pct",
     "NetCash_B", "EV_B", "EV_Sales", "ImpliedFCFGrowth_10y_pct", `CapEx_${a}_B`, "CapExIntensity_TTM_pct",
     "CDS_bps", "Rating_SP", "Rating_Moody", "FCFYield_declarado_pct", "FCFYield_recalculado", "NetCash_pct_MarketCap", "CapEx_to_OCF_TTM_pct", "CDS_PD5y_implied_pct", "Snapshot_mercado",
   ];

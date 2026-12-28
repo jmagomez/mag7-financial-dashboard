@@ -188,7 +188,7 @@ def check_sbc_ev(der, today):
 
 # Blocos de derived já migrados para o formato v2 (Fase 3): data, nível e fonte por empresa passam a ser obrigatórios.
 V2_BLOCKS = ("fcfTTM", "oneOffTTM", "ebitdaImplB", "balanceQ2_2026", "fwdPE", "fwdEPS", "dividendPS",
-             "ocfTTM", "capexTTM")
+             "ocfTTM", "capexTTM", "grossMarginTTM")
 CAPEX_FCF_TOL_B = 0.15   # US$ bi: folga de arredondamento entre OCF − CapEx + ajuste e o FCF auditado
 
 
@@ -233,6 +233,33 @@ def check_capex_ttm(raw_der):
         calc = ocf["value"] - cx["value"] + cx.get("fcfAdjB", 0)
         if abs(calc - fcf["value"]) > CAPEX_FCF_TOL_B:
             err(f"derived.capexTTM.{t}: OCF − CapEx + ajuste = {calc:.2f}, mas fcfTTM = {fcf['value']}")
+
+
+REV_ANO_TOL_B = 0.4   # US$ bi: folga de arredondamento da soma de 4 trimestres com 1 casa
+
+
+def check_gross_margin(raw_der):
+    """Margem bruta de 12 meses das 7 empresas: percentual plausível e na data-base do fcfTTM (não fica parada)."""
+    for t in TICKERS:
+        gm, fcf = ((raw_der.get(k) or {}).get(t) for k in ("grossMarginTTM", "fcfTTM"))
+        if not isinstance(gm, dict) or not isnum(gm.get("value")) or not 0 < gm["value"] < 100:
+            err(f"derived.grossMarginTTM.{t}: esperado percentual entre 0 e 100")
+        elif isinstance(fcf, dict) and gm.get("asOf") != fcf.get("asOf"):
+            err(f"derived.grossMarginTTM.{t}: data-base {gm.get('asOf')} diferente do fcfTTM ({fcf.get('asOf')})")
+
+
+def check_receita_anual(fund):
+    """Nas empresas de ano-calendário, os 4 trimestres do ano têm de somar a receita anual."""
+    labels = (fund.get("meta") or {}).get("historyLabels") or []
+    for c in fund.get("companies") or []:
+        ano = re.fullmatch(r"FY20(\d\d) \(ano-calendário\)", (c.get("annual") or {}).get("period", ""))
+        hist = c.get("revHistory") or []
+        if not ano or len(hist) != len(labels):
+            continue
+        tri = [v for lab, v in zip(labels, hist, strict=True) if lab.endswith(f"'{ano.group(1)}")]
+        anual = c["annual"].get("revenueB")
+        if len(tri) == 4 and isnum(anual) and abs(sum(tri) - anual) > REV_ANO_TOL_B:
+            err(f"{c.get('ticker')}: trimestres somam {sum(tri):.1f}, mas annual.revenueB = {anual}")
 
 
 def main():
@@ -373,6 +400,8 @@ def main():
     check_sbc_ev(der, today)
     check_v2_blocks((load("fundamentals.json") or {}).get("derived", {}), today)
     check_capex_ttm((load("fundamentals.json") or {}).get("derived", {}))
+    check_gross_margin((load("fundamentals.json") or {}).get("derived", {}))
+    check_receita_anual(load("fundamentals.json") or {})
 
     # --- frescor
     if snap and (today - snap).days > 3:

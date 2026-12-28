@@ -49,7 +49,7 @@ describe("unwrapDerived: só o número de cada empresa", () => {
 });
 
 type V2 = { asOf: string; tier: string; source: { url: string; label: string } };
-const BLOCOS_V2: Array<[string, string | null]> = [["fcfTTM", null], ["oneOffTTM", "derived"], ["ebitdaImplB", "derived"], ["fwdPE", "secondary"], ["fwdEPS", "derived"], ["ocfTTM", "secondary"], ["capexTTM", "secondary"]];
+const BLOCOS_V2: Array<[string, string | null]> = [["fcfTTM", null], ["oneOffTTM", "derived"], ["ebitdaImplB", "derived"], ["fwdPE", "secondary"], ["fwdEPS", "derived"], ["ocfTTM", "secondary"], ["capexTTM", "secondary"], ["grossMarginTTM", "secondary"]];
 
 describe("blocos escalares no formato v2 (leitura igual ao valor gravado)", () => {
   const fund = readJson<FundamentalsFile>("fundamentals.json");
