@@ -19,8 +19,8 @@ const daily = {
 const co = (t: string, name: string, valuation: object) => ({ ticker: t, name, revHistory: [1], niHistory: [1], fcfAnnual: [1], capex: [1], valuation });
 const fund = {
   meta: {},
-  companies: [co("AAA", "Alfa <script>x</script>", { divYield: 1.25, grossMargin: 47, fcfYield: -2, fcfB: -5 }), co("BBB", "Beta", { divYield: 0 })],
-  derived: { balanceQ2_2026: {}, fcfTTM: {}, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} },
+  companies: [co("AAA", "Alfa <script>x</script>", { divYield: 1.25, fcfYield: -2, fcfB: -5 }), co("BBB", "Beta", { divYield: 0 })],
+  derived: { balanceQ2_2026: {}, fcfTTM: {}, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {}, grossMarginTTM: { AAA: { value: 47, asOf: "2026-09-30", tier: "secondary" } } },
 } as unknown as FundamentalsFile;
 
 test("dividend yield: zero e ausente viram n/d, não barra de zero; resumo cita o maior", () => {

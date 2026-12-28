@@ -28,6 +28,8 @@ export interface Derived {
   /** Fluxo de caixa operacional e CapEx (compras de imobilizado, bruto) dos últimos 12 meses, US$ bi. */
   ocfTTM?: Partial<Record<Ticker, number>>;
   capexTTM?: Partial<Record<Ticker, number>>;
+  /** Margem bruta (%) dos últimos 12 meses. */
+  grossMarginTTM?: Partial<Record<Ticker, number>>;
   dcfAssumptions?: DcfAssumptions;
   /** Entradas do WACC por empresa (validadas em lib/wacc.ts); ausente = WACC único de `dcfAssumptions`. */
   waccInputs?: WaccInputs;
