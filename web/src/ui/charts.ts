@@ -113,7 +113,7 @@ export function netCashChart(m: ViewModel): ChartSpec {
     };
   });
   const neg = data.filter((d) => d.value !== null && d.value < 0).map((d) => d.label);
-  const where = neg.length ? `Dívida líquida (valor negativo, sem barra): ${neg.join(", ")}.` : "Nenhuma em dívida líquida.";
+  const where = neg.length ? `Dívida líquida (barra à esquerda do zero): ${neg.join(", ")}.` : "Nenhuma em dívida líquida.";
   return {
     id: "c-netcash",
     title: "Caixa líquido (+) ou dívida líquida (−)",

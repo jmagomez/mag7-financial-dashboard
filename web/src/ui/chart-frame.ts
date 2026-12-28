@@ -45,28 +45,37 @@ const BAR_MAX = 360;
 const VALUE_W = 110;
 /** No celular o nome sobe para uma linha própria e a barra usa a largura toda. */
 const ROW_CEL = 48;
+const r1 = (v: number): number => Math.round(v * 10) / 10;
 
 export function chartFrame(spec: ChartSpec): VNode {
   const rows = ranked(spec.data);
   const digits = spec.digits ?? 1;
   const max = Math.max(0, ...rows.map((r) => r.value ?? 0));
+  const min = Math.min(0, ...rows.map((r) => r.value ?? 0));
   const cel = tela.largura < LARGURA_CHEIA;
   const row = cel ? ROW_CEL : ROW;
   const barX = cel ? 0 : LABEL_W;
   const barMax = cel ? tela.largura - VALUE_W : BAR_MAX;
   const width = barX + barMax + VALUE_W;
   const height = rows.length * row + 8;
+  // Com valor negativo, o zero anda para dentro do desenho e a barra dele sai para a esquerda.
+  const escala = barMax / (max - min || 1);
+  const zero = r1(barX - min * escala);
 
   const bars = rows.map((r, i) => {
     const y = i * row + 4;
     const by = cel ? y + 22 : y;
-    const w = r.value !== null && max > 0 ? Math.max(1, Math.round((Math.max(0, r.value) / max) * barMax)) : 0;
+    const w = r.value ? Math.max(1, r1(Math.abs(r.value) * escala)) : 0;
+    const neg = r.value !== null && r.value < 0;
     return h(
       "g",
       {},
       h("text", { x: 0, y: y + 17, class: "lbl" }, r.label),
-      w > 0 ? h("rect", { x: barX, y: by, width: w, height: ROW - 10, rx: 3, class: r.dim ? "bar dim" : r.slot !== undefined ? `bar c${r.slot}` : "bar" }) : null,
-      h("text", { x: barX + (w > 0 || !cel ? w + 8 : 0), y: by + 17, class: r.dim ? "val dim" : "val" }, fmtUnit(r.value, digits, spec.unit)),
+      // Linha do zero por trecho: no celular ela não pode riscar o nome, que fica acima da barra.
+      min < 0 && r.value !== null ? h("line", { x1: zero, x2: zero, y1: by - (cel ? 1 : 5), y2: by + (cel ? 21 : 25), class: "axis0" }) : null,
+      w > 0 ? h("rect", { x: neg ? r1(Math.max(0, zero - w)) : zero, y: by, width: w, height: ROW - 10, rx: 3, class: r.dim ? "bar dim" : r.slot !== undefined ? `bar c${r.slot}` : "bar" }) : null,
+      // O número do negativo fica à direita do zero, onde não há barra.
+      h("text", { x: r.value === null && cel ? 0 : r1(zero + (neg ? 0 : w) + 8), y: by + 17, class: r.dim ? "val dim" : "val" }, fmtUnit(r.value, digits, spec.unit)),
     );
   });
 

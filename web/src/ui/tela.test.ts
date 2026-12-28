@@ -41,3 +41,21 @@ test("dispersão: nomes de bolhas vizinhas não se cobrem nem saem do desenho", 
   const [a, b] = caixas;
   assert.ok(a && b && (Math.abs(a.y - b.y) >= 13 || a.x + a.w <= b.x || b.x + b.w <= a.x));
 });
+
+test("barra de valor negativo sai para a esquerda do zero, no mesmo tamanho relativo", () => {
+  const data = [{ label: "A", value: 139 }, { label: "B", value: -65.8 }, { label: "C", value: null }];
+  for (const largura of [LARGURA_CHEIA, 330]) {
+    tela.largura = largura;
+    const html = toHtml(chartFrame({ id: "b", title: "t", summary: "s", unit: "US$ bi", data }));
+    const zero = Number(/<line x1="([\d.]+)"/.exec(html)?.[1]);
+    const barras = [...html.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => ({ x: Number(m[1]), w: Number(m[2]) }));
+    const [a, b] = barras;
+    assert.ok(a && b && barras.length === 2);
+    assert.ok(Math.abs(a.x - zero) < 0.01 && Math.abs(b.x + b.w - zero) < 0.11);
+    assert.ok(Math.abs(a.w / b.w - 139 / 65.8) < 0.05);
+  }
+  // Sem negativo, nada muda: sem linha de zero e barras a partir da borda.
+  tela.largura = LARGURA_CHEIA;
+  const so = toHtml(chartFrame({ id: "b", title: "t", summary: "s", unit: "x", data: [{ label: "A", value: 2 }] }));
+  assert.ok(!so.includes("<line") && so.includes('<rect x="170" y="4" width="360"'));
+});
