@@ -14,7 +14,7 @@ import { parseSbc, sbcRows, type SbcRow, type SbcTtm } from "../lib/sbc.ts";
 import { sensitivityRows, type SensRow } from "../lib/sensibilidade.ts";
 import { parseWaccInputs, type WaccInputs, type WaccRow } from "../lib/wacc.ts";
 import { mergeCompanies, type DailyFile, type FundamentalsFile } from "../lib/merge.ts";
-import type { CompanyInput, DerivedResult, Ticker } from "../types.ts";
+import type { Balance, CompanyInput, DerivedResult, Ticker } from "../types.ts";
 
 export interface CdsRow {
   ticker: string;
@@ -83,7 +83,7 @@ export interface ViewModel {
   /** Dividend yield (dividendo por ação ÷ preço do dia; sem `dividendPS`, o declarado) e margem bruta (%) de 12 meses. */
   valuationExtras: Record<string, { divYield: number | null; grossMargin: number | null }>;
   /** Balanço do trimestre mais recente de cada empresa (caixa + títulos e dívida financiada), US$ bi; datas em `asOf`. */
-  balance: Record<string, { cash: number; debt: number } | undefined>;
+  balance: Record<string, Balance | undefined>;
   /** Segmentos de nuvem/IA do trimestre (vazio se a fonte não traz). */
   cloudSegments: { n: string; v: number; g: number }[];
 }
