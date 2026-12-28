@@ -6,6 +6,7 @@ import { mount } from "./lib/vdom.ts";
 import { appView, type State } from "./ui/app.ts";
 import { csvFilename, csvTable } from "./ui/csv.ts";
 import { buildModel } from "./ui/model.ts";
+import { acompanhaTela } from "./ui/tela.ts";
 import type { DailyFile, FundamentalsFile } from "./lib/merge.ts";
 
 const root = document.getElementById("app");
@@ -61,6 +62,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+acompanhaTela(render);
 render();
 /** Carrega os quatro arquivos. Snapshots e glossário são opcionais: sem eles o painel só perde a tendência do CDS e as dicas. */
 async function loadModel() {
