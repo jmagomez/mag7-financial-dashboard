@@ -86,7 +86,7 @@ export function valuationTable(route: Route, m: ViewModel): VNode {
     "section",
     { class: "card", "aria-labelledby": "val-title" },
     h("h2", { id: "val-title" }, "Múltiplos e caixa"),
-    h("p", { class: "sub" }, "Clique nos cabeçalhos para ordenar (sem dado vai ao fim). US$ bilhões, exceto múltiplos e percentuais. EV = valor de mercado − caixa líquido; EV/Vendas sobre a receita dos últimos 4 trimestres. TTM = últimos 12 meses. * P/E core exclui itens não recorrentes; — = não disponível."),
+    h("p", { class: "sub" }, "Clique nos cabeçalhos para ordenar (sem dado vai ao fim). US$ bilhões, exceto múltiplos e percentuais. EV = valor de mercado − caixa líquido + ações preferenciais (só a Alphabet tem); EV/Vendas sobre a receita dos últimos 4 trimestres. TTM = últimos 12 meses. * P/E core exclui itens não recorrentes; — = não disponível."),
     h(
       "div",
       { class: "tw" },

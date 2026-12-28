@@ -1,5 +1,5 @@
 /** Modelo de visão: junta os dois JSON, calcula os derivados (núcleo da Fase 1) e resolve nomes e datas. */
-import { deriveAll, trailing, waccOf } from "../lib/finance.ts";
+import { deriveAll, evOf, trailing, waccOf } from "../lib/finance.ts";
 import { unwrapDerived } from "../lib/valor.ts";
 import { derivedDateRows, type DateRow } from "../lib/datas.ts";
 import { capexIntensity, parseSnapshots, type Snapshot } from "../lib/credit.ts";
@@ -123,11 +123,11 @@ export function buildModel(daily: DailyFile, fund: FundamentalsFile, snapshotsRa
   const wacc = companies.map((c) => waccOf(c, fd)).filter((w): w is WaccRow => w !== null);
   const sbcTtm = parseSbc((fund.derived as { sbcTTM?: unknown }).sbcTTM);
   const evAdjust = parseEvAdjust((fund.derived as { evAdjust?: unknown }).evAdjust);
-  // EV exato por ticker: mesma conta de deriveCompany (market cap − caixa líquido arredondado a 1 casa).
+  // EV exato por ticker: mesma conta de deriveCompany (market cap − caixa líquido + preferenciais).
   const evExact: Record<string, number | undefined> = Object.fromEntries(
     companies.flatMap((c) => {
       const bal = fund.derived.balanceQ2_2026[c.ticker];
-      return bal ? [[c.ticker, c.marketCapB - Math.round((bal.cash - bal.debt) * 10) / 10]] : [];
+      return bal ? [[c.ticker, evOf(c.marketCapB, bal)]] : [];
     }),
   );
   const dailyByTicker = new Map(daily.companies.map((c) => [c.ticker, c]));

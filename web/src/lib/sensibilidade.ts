@@ -3,7 +3,7 @@
  * deslocado em passos fixos (em pontos percentuais). Só reaproveita `impliedGrowth` e `waccOf`; nenhuma entrada nova.
  * A coluna do passo 0 é, por construção, o mesmo número do gráfico "O que está no preço".
  */
-import { impliedGrowth, waccOf } from "./finance.ts";
+import { evOf, impliedGrowth, waccOf } from "./finance.ts";
 import type { CompanyInput, Derived } from "../types.ts";
 
 /** Deslocamentos do WACC, em pontos percentuais (decisão de apresentação: ±1 e ±2 p.p. cobrem a incerteza usual de beta e prêmio de risco). */
@@ -25,8 +25,7 @@ export function sensitivityRows(companies: readonly CompanyInput[], d: Derived, 
   for (const c of companies) {
     const bal = d.balanceQ2_2026[c.ticker];
     if (!bal) continue;
-    const net = Math.round((bal.cash - bal.debt) * 10) / 10;
-    const ev = c.marketCapB - net;
+    const ev = evOf(c.marketCapB, bal);
     const fcf = d.fcfTTM[c.ticker];
     const w = waccOf(c, d);
     const base = w ? w.waccPct : (d.dcfAssumptions?.waccPct ?? 9);
