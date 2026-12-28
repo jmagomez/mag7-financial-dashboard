@@ -8,7 +8,7 @@
  *  - `null` = não calculável (dado ausente ou sem significado), nunca zero nem NaN.
  */
 import { computeWacc, type WaccRow } from "./wacc.ts";
-import type { CompanyInput, DcfAssumptions, Derived, DerivedResult, Ticker } from "../types.ts";
+import type { Balance, CompanyInput, DcfAssumptions, Derived, DerivedResult, Ticker } from "../types.ts";
 
 /** Recuperação assumida na PD implícita do CDS (mesma constante de src/common.py: CDS_R). */
 export const CDS_R = 0.4;
@@ -68,6 +68,12 @@ export function waccOf(c: CompanyInput, d: Derived): WaccRow | null {
   return d.waccInputs && bal ? computeWacc(c.ticker, c.marketCapB, bal.debt, c.rating?.sp, d.waccInputs) : null;
 }
 
+/** Caixa líquido (caixa + títulos negociáveis − dívida financiada), 1 casa. */
+export const netCashOf = (b: Balance): number => round1(b.cash - b.debt);
+
+/** EV = valor de mercado das ordinárias − caixa líquido + ações preferenciais. */
+export const evOf = (marketCapB: number, b: Balance): number => marketCapB - netCashOf(b) + (b.prefB ?? 0);
+
 /** Deriva os indicadores de UMA empresa a partir das entradas auditáveis (`derived`). */
 export function deriveCompany(c: CompanyInput, d: Derived): DerivedResult {
   const ttmNi = trailing(c.niHistory);
@@ -84,8 +90,8 @@ export function deriveCompany(c: CompanyInput, d: Derived): DerivedResult {
   let evSales: number | null = null;
   let impliedG: number | null = null;
   if (bal) {
-    net = round1(bal.cash - bal.debt);
-    const evExact = c.marketCapB - net;
+    net = netCashOf(bal);
+    const evExact = evOf(c.marketCapB, bal);
     ev = Math.round(evExact);
     evSales = ttmRev !== null ? round1(evExact / ttmRev) : null;
     const w = waccOf(c, d);

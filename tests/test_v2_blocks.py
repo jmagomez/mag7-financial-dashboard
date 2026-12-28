@@ -116,3 +116,13 @@ def test_trimestres_somam_a_receita_anual():
     g["revHistory"][ruim["meta"]["historyLabels"].index("Q4'25")] = 113.1
     g["annual"]["revenueB"] = 402.96
     assert any(e.startswith("GOOGL: trimestres somam") for e in _erros(validate.check_receita_anual, ruim))
+
+
+def test_acoes_no_caixa_e_preferenciais():
+    der = _real()
+    assert _erros(validate.check_balance, der) == []
+    assert der["balanceQ2_2026"]["NVDA"]["cash"] == 97.7, "a Nvidia segue a mesma regra da Alphabet"
+    der["balanceQ2_2026"]["NVDA"]["equityB"] = 98
+    der["balanceQ2_2026"]["GOOGL"]["prefB"] = 0
+    errs = _erros(validate.check_balance, der)
+    assert any("NVDA: equityB" in e for e in errs) and any("GOOGL.prefB" in e for e in errs)

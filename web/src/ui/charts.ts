@@ -113,6 +113,11 @@ export function netCashChart(m: ViewModel): ChartSpec {
     };
   });
   const neg = data.filter((d) => d.value !== null && d.value < 0).map((d) => d.label);
+  const eq = m.companies.flatMap((c) => {
+    const e = m.balance[c.ticker]?.equityB;
+    return e ? [`${m.names[c.ticker] ?? c.ticker} US$ ${fmtNum(e, 1)} bi`] : [];
+  });
+  const stakes = eq.length ? ` O caixa inclui ações de outras empresas, que oscilam com a bolsa: ${eq.join(", ")}.` : "";
   const where = neg.length ? `Dívida líquida (barra à esquerda do zero): ${neg.join(", ")}.` : "Nenhuma em dívida líquida.";
   return {
     id: "c-netcash",
@@ -121,7 +126,7 @@ export function netCashChart(m: ViewModel): ChartSpec {
     digits: 1,
     data,
     columns: ["Caixa + títulos", "Dívida financiada"],
-    summary: `${leader(data, "US$ bi", 1, "Maior caixa líquido")} ${where} Balanços do trimestre mais recente de cada empresa (datas no rodapé).`,
+    summary: `${leader(data, "US$ bi", 1, "Maior caixa líquido")} ${where}${stakes} Balanços do trimestre mais recente de cada empresa (datas no rodapé).`,
   };
 }
 

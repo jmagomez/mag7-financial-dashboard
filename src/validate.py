@@ -235,6 +235,18 @@ def check_capex_ttm(raw_der):
             err(f"derived.capexTTM.{t}: OCF − CapEx + ajuste = {calc:.2f}, mas fcfTTM = {fcf['value']}")
 
 
+def check_balance(raw_der):
+    """`equityB` (ações negociáveis dentro do caixa) e `prefB` (preferenciais): opcionais, mas nunca absurdos."""
+    for t, b in (raw_der.get("balanceQ2_2026") or {}).items():
+        if not isinstance(b, dict):
+            continue  # já é erro em check_v2_blocks
+        for k in ("equityB", "prefB"):
+            if k in b and (not isnum(b[k]) or b[k] <= 0):
+                err(f"derived.balanceQ2_2026.{t}.{k}: esperado número > 0 (sem o item, omita a chave)")
+        if isnum(b.get("equityB")) and isnum(b.get("cash")) and b["equityB"] >= b["cash"]:
+            err(f"derived.balanceQ2_2026.{t}: equityB é parte de cash e não pode ser maior")
+
+
 REV_ANO_TOL_B = 0.4   # US$ bi: folga de arredondamento da soma de 4 trimestres com 1 casa
 
 
@@ -401,6 +413,7 @@ def main():
     check_v2_blocks((load("fundamentals.json") or {}).get("derived", {}), today)
     check_capex_ttm((load("fundamentals.json") or {}).get("derived", {}))
     check_gross_margin((load("fundamentals.json") or {}).get("derived", {}))
+    check_balance((load("fundamentals.json") or {}).get("derived", {}))
     check_receita_anual(load("fundamentals.json") or {})
 
     # --- frescor

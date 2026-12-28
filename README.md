@@ -68,7 +68,7 @@ O front-end **recalcula** P/E TTM, P/E core, FCF yield, caixa líquido, EV, EV/V
 - **P/E core** = P/E TTM excluindo itens não recorrentes (`derived.oneOffTTM`, nível `derived`: ajuste estimado), sobretudo ganhos NÃO realizados com participações (mark-to-market). Aproximado, líquido de impostos estimado.
 - **FCF yield** = `derived.fcfTTM` (campo `value`) ÷ market cap. Todas as 7 empresas têm `fcfTTM` (Amazon −US$ 42,4 bi; Tesla US$ 3,3 bi); se alguma ficar sem, o painel mostra o valor declarado e sinaliza como não auditado.
 - **Qualidade do lucro** — compara lucro **operacional** (o negócio) com lucro **líquido GAAP** do trimestre. O sinal automático acende quando o líquido supera 1,5× o operacional (ex.: Alphabet, Amazon e Tesla no 2T'26; nenhuma no 3T'26).
-- **Caixa líquido** = caixa + títulos negociáveis − dívida financiada (exclui arrendamentos e participações não negociáveis). **EV** = market cap − caixa líquido.
+- **Caixa líquido** = caixa + títulos negociáveis − dívida financiada (exclui arrendamentos e participações não negociáveis). **EV** = market cap − caixa líquido + ações preferenciais.
 - **DCF reverso** — resolve o CAGR de FCF nos próximos 10 anos que iguala o valor presente ao EV atual (WACC por empresa, de `derived.waccInputs`; crescimento terminal 3%). Fica "n/s" quando o FCF TTM é ≤ 0 ou quando o EV exigiria mais de 30% a.a. por 10 anos (hoje Alphabet, Amazon e Tesla).
 - **Regra dos 40** = crescimento da receita (últimos 12 meses contra os 12 anteriores) + margem de FCF (FCF ÷ receita, 12 meses).
 - **Dividend yield** = `derived.dividendPS` (último dividendo trimestral × 4, com data-ex e fonte) ÷ preço do dia.

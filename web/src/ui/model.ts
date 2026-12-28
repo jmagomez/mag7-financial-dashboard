@@ -1,5 +1,5 @@
 /** Modelo de visão: junta os dois JSON, calcula os derivados (núcleo da Fase 1) e resolve nomes e datas. */
-import { deriveAll, trailing, waccOf } from "../lib/finance.ts";
+import { deriveAll, evOf, trailing, waccOf } from "../lib/finance.ts";
 import { unwrapDerived } from "../lib/valor.ts";
 import { derivedDateRows, type DateRow } from "../lib/datas.ts";
 import { capexIntensity, parseSnapshots, type Snapshot } from "../lib/credit.ts";
@@ -14,7 +14,7 @@ import { parseSbc, sbcRows, type SbcRow, type SbcTtm } from "../lib/sbc.ts";
 import { sensitivityRows, type SensRow } from "../lib/sensibilidade.ts";
 import { parseWaccInputs, type WaccInputs, type WaccRow } from "../lib/wacc.ts";
 import { mergeCompanies, type DailyFile, type FundamentalsFile } from "../lib/merge.ts";
-import type { CompanyInput, DerivedResult, Ticker } from "../types.ts";
+import type { Balance, CompanyInput, DerivedResult, Ticker } from "../types.ts";
 
 export interface CdsRow {
   ticker: string;
@@ -83,7 +83,7 @@ export interface ViewModel {
   /** Dividend yield (dividendo por ação ÷ preço do dia; sem `dividendPS`, o declarado) e margem bruta (%) de 12 meses. */
   valuationExtras: Record<string, { divYield: number | null; grossMargin: number | null }>;
   /** Balanço do trimestre mais recente de cada empresa (caixa + títulos e dívida financiada), US$ bi; datas em `asOf`. */
-  balance: Record<string, { cash: number; debt: number } | undefined>;
+  balance: Record<string, Balance | undefined>;
   /** Segmentos de nuvem/IA do trimestre (vazio se a fonte não traz). */
   cloudSegments: { n: string; v: number; g: number }[];
 }
@@ -123,11 +123,11 @@ export function buildModel(daily: DailyFile, fund: FundamentalsFile, snapshotsRa
   const wacc = companies.map((c) => waccOf(c, fd)).filter((w): w is WaccRow => w !== null);
   const sbcTtm = parseSbc((fund.derived as { sbcTTM?: unknown }).sbcTTM);
   const evAdjust = parseEvAdjust((fund.derived as { evAdjust?: unknown }).evAdjust);
-  // EV exato por ticker: mesma conta de deriveCompany (market cap − caixa líquido arredondado a 1 casa).
+  // EV exato por ticker: mesma conta de deriveCompany (market cap − caixa líquido + preferenciais).
   const evExact: Record<string, number | undefined> = Object.fromEntries(
     companies.flatMap((c) => {
       const bal = fund.derived.balanceQ2_2026[c.ticker];
-      return bal ? [[c.ticker, c.marketCapB - Math.round((bal.cash - bal.debt) * 10) / 10]] : [];
+      return bal ? [[c.ticker, evOf(c.marketCapB, bal)]] : [];
     }),
   );
   const dailyByTicker = new Map(daily.companies.map((c) => [c.ticker, c]));

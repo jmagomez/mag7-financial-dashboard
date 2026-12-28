@@ -51,7 +51,7 @@ const fund = {
     co("AAA", "Alfa <script>x</script>", [20, 20, 20, 20, 24, 24, 24, 24], { revenueB: 100, revGrowth: 20 }, { operatingIncomeB: 40, netIncomeB: 112 }),
     co("BBB", "Beta", [25, 25, 25, 25, 26.25, 26.25, 26.25, 26.25], { revenueB: 100, revGrowth: 5 }, { operatingIncomeB: 20, netIncomeB: 15 }),
   ],
-  derived: { balanceQ2_2026: { AAA: { cash: 100, debt: 30 } }, fcfTTM: { AAA: { value: 28.8 }, BBB: { value: 31.5 } }, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} },
+  derived: { balanceQ2_2026: { AAA: { cash: 100, debt: 30, equityB: 25.5 } }, fcfTTM: { AAA: { value: 28.8 }, BBB: { value: 31.5 } }, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {}, oneOffTTM: {} },
 } as unknown as FundamentalsFile;
 
 test("gráficos novos: valores, avisos no resumo, colunas extras e texto escapado", () => {
@@ -64,6 +64,7 @@ test("gráficos novos: valores, avisos no resumo, colunas extras e texto escapad
   assert.ok(q.summary.includes("(2,8x)"));
   const n = netCashChart(m);
   assert.deepEqual(n.data[0]?.cells, ["100", "30"]);
+  assert.ok(n.summary.includes("ações de outras empresas") && n.summary.includes("US$ 25,5 bi"));
   assert.deepEqual(n.data[1]?.cells, ["n/d", "n/d"]); // sem balanço: n/d, nunca zero
   const html = toHtml(chartFrame(q)) + toHtml(chartFrame(n)) + toHtml(chartFrame(r));
   assert.ok(!html.includes("<script>x") && html.includes("&lt;script&gt;"));

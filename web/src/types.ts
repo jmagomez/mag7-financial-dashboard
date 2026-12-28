@@ -13,6 +13,10 @@ export interface DcfAssumptions {
 export interface Balance {
   cash: number;
   debt: number;
+  /** Parcela de `cash` que é ação de outra empresa negociada em bolsa: oscila com o mercado. Ausente = não destacada. */
+  equityB?: number;
+  /** Ações preferenciais no balanço: entram no EV, não no caixa líquido. Ausente = nenhuma. */
+  prefB?: number;
 }
 
 /** Bloco `derived` de fundamentals.json: ENTRADAS dos cálculos (nunca múltiplos congelados). */

@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import type { CompanyInput, Derived } from "../types.ts";
-import { CDS_ALERT, deriveAll, impliedGrowth, pd5, trailing } from "./finance.ts";
+import { VAL_NOTES } from "../ui/notes.ts";
+import { CDS_ALERT, deriveAll, evOf, impliedGrowth, netCashOf, pd5, trailing } from "./finance.ts";
+import { fmtNum } from "./format.ts";
 import { mergeCompanies, type DailyFile, type FundamentalsFile } from "./merge.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
@@ -88,6 +90,24 @@ describe("CapEx ÷ caixa operacional em 12 meses", () => {
   it("usa os blocos TTM e passa de 100% quando o CapEx supera o caixa", () => assert.equal(razao({ ocfTTM: { AMZN: 100 }, capexTTM: { AMZN: 125 } }), 125));
   it("empresa fora dos blocos vira n/d, sem misturar com o ano fiscal", () => assert.equal(razao({ ocfTTM: {}, capexTTM: {} }), null));
   it("sem os blocos, último ano fiscal (paridade)", () => assert.equal(razao({}), 40));
+});
+
+describe("EV: caixa líquido e preferenciais", () => {
+  it("preferencial entra no EV e não no caixa líquido", () => {
+    assert.equal(evOf(1000, { cash: 100, debt: 40 }), 940);
+    assert.equal(evOf(1000, { cash: 100, debt: 40, prefB: 18 }), 958);
+    assert.equal(netCashOf({ cash: 100, debt: 40, prefB: 18 }), 60);
+  });
+  it("arquivo real: a nota da página cita as participações e o caixa líquido sem elas", () => {
+    const b = readJson<FundamentalsFile>("fundamentals.json").derived.balanceQ2_2026;
+    const nota = JSON.stringify(VAL_NOTES);
+    const semAcoes = (t: "GOOGL" | "NVDA"): number => netCashOf({ ...b[t]!, cash: b[t]!.cash - b[t]!.equityB! });
+    for (const t of ["GOOGL", "NVDA"] as const) {
+      assert.ok(nota.includes(`US$ ${fmtNum(b[t]!.equityB, 1)} bi`), t);
+      assert.ok(nota.includes(`US$ ${fmtNum(semAcoes(t), 1)} bi`), t);
+      assert.ok(netCashOf(b.AAPL!) > semAcoes(t), "a Apple teria o maior caixa líquido");
+    }
+  });
 });
 
 describe("mergeCompanies (data.json + fundamentals.json vivos)", () => {
