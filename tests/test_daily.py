@@ -180,6 +180,19 @@ def test_validador_compara_com_o_pregao_anterior_e_nao_com_o_proprio_dia():
     assert erros(hs) == []
 
 
+def test_troca_de_fonte_do_cds_e_marcada_no_snapshot_e_no_email(base):
+    import send_email as S
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    q = {"META": {"bps": 105, "asOf": "2026-12-23", "newSource": True}, "NVDA": {"bps": 130, "asOf": "2026-12-23"}}
+    nd, ns = daily.apply(d, s, {**_delta(d), "cds": q})
+    assert ns["snapshots"][-1]["cdsRebased"] == ["META"] and '"cdsRebased": ["META"]' in daily.dump_snaps(ns)
+    texto = S.build(C.merge(nd, C.load("fundamentals.json")), ns["snapshots"])[1]
+    linha = {x.split(":")[0]: x for x in texto.splitlines() if x.startswith("CDS ")}
+    assert "fonte nova" in linha["CDS META"] and "fonte nova" not in linha["CDS NVDA"]
+    _, de_novo = daily.apply(nd, ns, _delta(nd, 1.02))
+    assert de_novo["snapshots"][-1]["cdsRebased"] == ["META"]
+
+
 def test_cds_conferido_vai_para_o_snapshot(base):
     d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
     _, ns = daily.apply(d, s, {**_delta(d), "cds": {"META": {"bps": 400, "asOf": "2026-12-23", "jump": True}}})

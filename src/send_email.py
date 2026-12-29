@@ -133,7 +133,7 @@ def build(d, snaps):
         for t in list(c1["cds"]):
             a, b = c0["cds"].get(t), c1["cds"].get(t)
             if a is not None and b is not None and a != b:
-                cds_moves.append((t, a, b))
+                cds_moves.append((t, a, b, " — fonte nova: não é variação de um dia" if t in c1.get("cdsRebased", ()) else ""))
 
     # tabela de indicadores-chave (recalculados como no front-end)
     rows = []
@@ -218,7 +218,7 @@ def build(d, snaps):
     moves_html = ""
     if cds_moves:
         moves_html = ("<h3 style='margin:18px 0 6px'>O que mudou no crédito</h3><ul style='margin:0;padding-left:20px;font-size:13px'>"
-                      + "".join(f"<li>{t}: {a:g} → {b:g} bps ({b-a:+g})</li>" for t, a, b in cds_moves) + "</ul>")
+                      + "".join(f"<li>{t}: {a:g} → {b:g} bps ({b-a:+g}){obs}</li>" for t, a, b, obs in cds_moves) + "</ul>")
 
     upcoming = sorted([e for e in m.get("catalysts", []) if e["date"] >= ref_day.isoformat() and not e.get("done")],
                       key=lambda e: e["date"])[:5]
@@ -267,8 +267,8 @@ def build(d, snaps):
         lines.append("ALERTA: " + ", ".join(f"{t} {v:g} bps" for t, v in breaches))
     if brief:
         lines += ["", brief.get("headline", "")] + ["- " + b for b in brief.get("bullets", [])]
-    for t, a, b in cds_moves:
-        lines.append(f"CDS {t}: {a:g} -> {b:g} bps")
+    for t, a, b, obs in cds_moves:
+        lines.append(f"CDS {t}: {a:g} -> {b:g} bps{obs}")
     if qual_txt:
         lines += ["", qual_txt]
     text = "\n".join(lines) + "\n" + gl_txt + ("\n" if gl_txt else "")
