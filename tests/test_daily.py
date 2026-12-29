@@ -143,6 +143,7 @@ def test_email_nao_mostra_zero_para_preco_repetido():
     d = C.load_data()
     snaps = copy.deepcopy(C.load("history/snapshots.json")["snapshots"])
     snaps[-1]["prices"]["GOOGL"] = snaps[-2]["prices"]["GOOGL"]
+    snaps[-1].pop("carried", None)  # o teste não pode herdar o "carried" do dia
     def linha(ss):
         html = S.build(copy.deepcopy(d), ss)[2]
         return html[html.index("Alphabet <span"):][:700]
