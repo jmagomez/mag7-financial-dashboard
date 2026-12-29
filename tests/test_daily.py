@@ -74,6 +74,15 @@ def test_snapshot_do_dia_e_cdslog(base):
     assert len(log) <= C.CDS_LOG_KEEP and log[-1]["date"] == "2099-01-02" and "ª checagem" in log[-1]["text"]
 
 
+def test_numero_da_checagem_nao_dobra_nem_avanca_na_reexecucao(base):
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    nd, ns = daily.apply(d, s, {**_delta(d), "cdsLog": "7ª checagem: 7ª checagem: texto"})
+    primeiro = nd["meta"]["cdsLog"][-1]["text"]
+    assert re.fullmatch(r"\d+ª checagem: texto", primeiro)
+    nd2, _ = daily.apply(nd, ns, {**_delta(nd, 1.02), "cdsLog": "texto"})
+    assert nd2["meta"]["cdsLog"][-1]["text"] == primeiro
+
+
 def test_reexecucao_no_mesmo_dia_substitui_em_vez_de_duplicar(base):
     d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
     nd, ns = daily.apply(d, s, _delta(d))
@@ -182,6 +191,7 @@ def test_email_nao_mostra_zero_para_preco_repetido():
     d = C.load_data()
     snaps = copy.deepcopy(C.load("history/snapshots.json")["snapshots"])
     snaps[-1]["prices"]["GOOGL"] = snaps[-2]["prices"]["GOOGL"]
+    snaps[-1].pop("carried", None)  # o teste não pode herdar o "carried" do dia
     def linha(ss):
         html = S.build(copy.deepcopy(d), ss)[2]
         return html[html.index("Alphabet <span"):][:700]
