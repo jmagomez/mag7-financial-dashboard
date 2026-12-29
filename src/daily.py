@@ -235,10 +235,12 @@ def apply(d, snaps, delta, fund=None):
 
     # cdsLog com numeração automática
     if delta.get("cdsLog"):
-        last = m["cdsLog"][-1]["text"] if m["cdsLog"] else ""
-        k = re.match(r"(\d+)ª", last)
-        n = int(k.group(1)) + 1 if k else len(m["cdsLog"]) + 1
-        m["cdsLog"] = ([x for x in m["cdsLog"] if x["date"] != today] + [{"date": today, "text": f"{n}ª checagem: {delta['cdsLog']}"}])[-C.CDS_LOG_KEEP:]
+        # reexecução no mesmo dia mantém o número; o prefixo que vier no texto é descartado (saiu dobrado em 29/12/2026)
+        older = [x for x in m["cdsLog"] if x["date"] != today]
+        k = re.match(r"(\d+)ª", older[-1]["text"]) if older else None
+        n = int(k.group(1)) + 1 if k else len(older) + 1
+        text = re.sub(r"^(\d+ª checagem:\s*)+", "", delta["cdsLog"])
+        m["cdsLog"] = (older + [{"date": today, "text": f"{n}ª checagem: {text}"}])[-C.CDS_LOG_KEEP:]
 
     # nota de CDS: níveis vigentes + data de verificação (ou texto integral)
     if delta.get("cdsNote"):
