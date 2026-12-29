@@ -337,6 +337,7 @@
    "prices": {"AAPL": 343.76, "MSFT": 463.73, "NVDA": 141.85, "GOOGL": 290.16, "AMZN": 274.04, "META": 729.11, "TSLA": 385.83},
    "marketCapB": {"AAPL": 4996, "MSFT": 3444, "NVDA": 3404, "GOOGL": 3567, "AMZN": 2963, "META": 1864, "TSLA": 1525},
    "cds": {"MSFT": 43, "NVDA": 136, "GOOGL": 84, "AMZN": 84, "META": 111, "ORCL": 345, "CRWV": 1294},
+   "cdsRebased": ["AMZN", "GOOGL", "META", "MSFT", "ORCL"],
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 9.6, "cdsMaxAgeDays": 20, "cdsStale": 0},
    "note": "Fechamento de 28/12 (segunda). Preços da barra de cotações do Motley Fool (artigo das 16h56 ET): AAPL 343,76 (-0,6%), MSFT 463,73 (-0,6%), NVDA 141,85 (0,0%), AMZN 274,04 (-0,1%), META 729,11 (-1,1%), TSLA 385,83 (-2,0%); variações conferidas com outra fonte (Portfolio Terminal: AAPL -0,55%, MSFT -0,62%, NVDA +0,01%, AMZN -0,06%, META -1,06%, TSLA -1,95%), e META 729,11 também no HeyGoTrade. GOOGL 290,16 (-0,94%), do StockAnalysis (S&P Global, \"At close\" de 28/12), igual à variação do Portfolio Terminal; NVDA 141,85 também no StockAnalysis. CDS novos de 21/12 (mediana dos negócios registrados na DTCC, The Capex Report): ORCL 345, META 111, GOOGL 84, AMZN 84, MSFT 43."
   }
