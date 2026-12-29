@@ -72,6 +72,22 @@ test("última variação só lista quem mudou e tem valor nos dois dias", () => 
   assert.equal(lastChange([], ["AAA"]), null);
 });
 
+test("troca de fonte do CDS não aparece como variação do dia e ganha nota própria", () => {
+  const raw = {
+    snapshots: [
+      { date: "2026-11-05", cds: { AAA: 80, REF: 1000 } },
+      { date: "2026-11-06", cds: { AAA: 60, REF: 900 }, cdsRebased: ["AAA", 1] },
+      { date: "2026-11-07", cds: { AAA: 61, REF: 900 } },
+    ],
+  };
+  const s = parseSnapshots(raw);
+  assert.deepEqual(s[1]?.cdsRebased, ["AAA"]);
+  assert.deepEqual(lastChange(s.slice(0, 2), ["AAA", "REF"])?.moves, ["REF 1000 → 900 bps"]);
+  assert.deepEqual(lastChange(s, ["AAA", "REF"])?.moves, ["AAA 60 → 61 bps"]);
+  const notas = JSON.stringify(trendNotes(buildModel(daily, fund, raw)));
+  assert.ok(notas.includes("Troca de fonte em 06/11/2026: AAA."));
+});
+
 test("eixo log: piso 40, teto no próximo tick, ticks pedidos", () => {
   assert.deepEqual(logAxis([60, 1155]), { ticks: [50, 100, 200, 500, 1000, 2000], min: 40, max: 2000 });
   assert.deepEqual(logAxis([]), { ticks: [50, 100], min: 40, max: 100 });

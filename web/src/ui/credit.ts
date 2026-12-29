@@ -64,6 +64,9 @@ export function trendNotes(m: ViewModel): Note[] {
   const ch = lastChange(snaps, m.cds.map((r) => r.ticker));
   const out: Note[] = [TREND_NOTE];
   if (ch && ch.moves.length) out.push([`Última variação (${fmtDateFull(ch.from)} → ${fmtDateFull(ch.to)}): ${ch.moves.join(" · ")}.`]);
+  for (const s of snaps) {
+    if (s.cdsRebased) out.push([`Troca de fonte em ${fmtDateFull(s.date)}: ${s.cdsRebased.join(", ")}. O degrau contra o pregão anterior mistura fonte e mercado; não é variação de um dia.`]);
+  }
   return out;
 }
 
