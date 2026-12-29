@@ -102,8 +102,8 @@ describe("EV: caixa líquido e preferenciais", () => {
     const b = readJson<FundamentalsFile>("fundamentals.json").derived.balanceQ2_2026;
     const nota = JSON.stringify(VAL_NOTES);
     const semAcoes = (t: "GOOGL" | "NVDA"): number => netCashOf({ ...b[t]!, cash: b[t]!.cash - b[t]!.equityB! });
+    for (const [t, e] of Object.entries(b)) if (e.equityB) assert.ok(nota.includes(`US$ ${fmtNum(e.equityB, 1)} bi`), t);
     for (const t of ["GOOGL", "NVDA"] as const) {
-      assert.ok(nota.includes(`US$ ${fmtNum(b[t]!.equityB, 1)} bi`), t);
       assert.ok(nota.includes(`US$ ${fmtNum(semAcoes(t), 1)} bi`), t);
       assert.ok(netCashOf(b.AAPL!) > semAcoes(t), "a Apple teria o maior caixa líquido");
     }

@@ -138,6 +138,45 @@ def test_carried_exige_o_preco_do_pregao_anterior(base):
         daily.apply(d, s, {**_delta(d), "carried": ["AAPL"]})
 
 
+def test_variacao_acima_de_25_por_cento_exige_declaracao(base):
+    """Dividendo em ações (Meta, classe C): o preço cai à metade e, com as ações antigas, o market cap também."""
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    delta = _delta(d)
+    delta["prices"]["META"] = round(s["snapshots"][-1]["prices"]["META"] / 2, 2)
+    with pytest.raises(SystemExit, match=r"META \(-50%\).*sharesOut"):
+        daily.apply(copy.deepcopy(d), copy.deepcopy(s), delta)
+    _, ns = daily.apply(copy.deepcopy(d), copy.deepcopy(s), {**delta, "jump": ["META"]})
+    assert ns["snapshots"][-1]["jump"] == ["META"] and '"jump": ["META"]' in daily.dump_snaps(ns)
+    with pytest.raises(SystemExit, match="jump só para"):
+        daily.apply(d, s, {**_delta(d), "jump": ["AAPL"]})
+
+
+def test_validador_compara_com_o_pregao_anterior_e_nao_com_o_proprio_dia():
+    """O snapshot do dia é gravado junto com data.json: comparar com ele nunca acusava salto."""
+    import validate
+    comps = [{"ticker": "META", "price": 300.0, "cds": 300}]
+    hs = [{"date": "2026-12-23", "prices": {"META": 600.0}, "cds": {"META": 100}},
+          {"date": "2026-12-24", "prices": {"META": 300.0}, "cds": {"META": 300}}]
+
+    def erros(rows):
+        validate.errors.clear()
+        validate.check_jumps(comps, {}, rows, "2026-12-24")
+        out = list(validate.errors)
+        validate.errors.clear()
+        return out
+    assert [e.split(":")[0] for e in erros(hs)] == ["META", "CDS META"]
+    hs[1]["jump"] = ["META"]
+    assert [e.split(":")[0] for e in erros(hs)] == ["CDS META"]
+    hs[1]["jumpCds"] = ["META"]
+    assert erros(hs) == []
+
+
+def test_cds_conferido_vai_para_o_snapshot(base):
+    d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
+    _, ns = daily.apply(d, s, {**_delta(d), "cds": {"META": {"bps": 400, "asOf": "2026-12-23", "jump": True}}})
+    assert ns["snapshots"][-1]["jumpCds"] == ["META"] and '"jumpCds": ["META"]' in daily.dump_snaps(ns)
+
+
 def test_email_nao_mostra_zero_para_preco_repetido():
     import send_email as S
     d = C.load_data()

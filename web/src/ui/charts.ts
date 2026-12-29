@@ -113,10 +113,11 @@ export function netCashChart(m: ViewModel): ChartSpec {
     };
   });
   const neg = data.filter((d) => d.value !== null && d.value < 0).map((d) => d.label);
-  const eq = m.companies.flatMap((c) => {
-    const e = m.balance[c.ticker]?.equityB;
-    return e ? [`${m.names[c.ticker] ?? c.ticker} US$ ${fmtNum(e, 1)} bi`] : [];
-  });
+  const eq = m.companies
+    .map((c) => ({ name: m.names[c.ticker] ?? c.ticker, e: m.balance[c.ticker]?.equityB ?? 0 }))
+    .filter((x) => x.e > 0)
+    .sort((a, b) => b.e - a.e)
+    .map((x) => `${x.name} US$ ${fmtNum(x.e, 1)} bi`);
   const stakes = eq.length ? ` O caixa inclui ações de outras empresas, que oscilam com a bolsa: ${eq.join(", ")}.` : "";
   const where = neg.length ? `Dívida líquida (barra à esquerda do zero): ${neg.join(", ")}.` : "Nenhuma em dívida líquida.";
   return {
