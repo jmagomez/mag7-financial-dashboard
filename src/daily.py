@@ -17,6 +17,7 @@ delta.json (campos opcionais exceto tradeDate e prices):
   "prices": {"AAPL": 348.22, ... 7 tickers},    # fechamento
   "cds": {"META": {"bps": 115, "asOf": "2026-10-22"}, "ORCL": {...}},   # SÓ cotações novas e confiáveis
   # cotação que dobrou ou caiu à metade, conferida: acrescente "jump": true ao ticker em "cds"
+  # cotação de fonte diferente da anterior: acrescente "newSource": true (o degrau não é apresentado como variação do dia)
   "carried": ["GOOGL"],                        # preço REPETIDO do pregão anterior: fechamento do dia não localizado
   "flat": ["MSFT"],                            # preço igual ao anterior, mas conferido: a ação fechou mesmo assim
   "jump": ["META"],                             # variação acima de 25% conferida em duas fontes (ver check_jump)
@@ -116,7 +117,7 @@ def dump_snaps(doc):
         for k in ("prices", "marketCapB", "cds"):
             if k in s:
                 body.append(f'   "{k}": {one(s[k])}')
-        for k in ("carried", "jump", "jumpCds"):
+        for k in ("carried", "jump", "jumpCds", "cdsRebased"):
             if s.get(k):
                 body.append(f'   "{k}": {one(s[k])}')
         if s.get("quality"):
@@ -228,6 +229,11 @@ def apply(d, snaps, delta, fund=None):
     jump_cds = sorted(t for t, q in (delta.get("cds") or {}).items() if q.get("jump"))
     if jump_cds:
         snap["jumpCds"] = jump_cds
+    # reexecução sem o campo "cds" não apaga a marca já gravada no mesmo pregão
+    same_day = next((x for x in snaps["snapshots"] if x["date"] == trade), {})
+    rebased = sorted({t for t, q in (delta.get("cds") or {}).items() if q.get("newSource")} | set(same_day.get("cdsRebased", ())))
+    if rebased:
+        snap["cdsRebased"] = rebased
     prev = next((x for x in snaps["snapshots"] if x["date"] == trade), {})
     if delta.get("snapshotNote") or prev.get("note"):
         snap["note"] = delta.get("snapshotNote") or prev["note"]

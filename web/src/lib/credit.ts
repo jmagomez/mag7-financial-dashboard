@@ -17,6 +17,8 @@ export interface Snapshot {
   prices: Record<string, number | null> | null;
   /** Tickers com o preço do pregão anterior repetido (fechamento do dia não localizado). */
   carried?: string[];
+  /** Tickers cujo CDS mudou de fonte neste pregão: o degrau não é variação de um dia. */
+  cdsRebased?: string[];
   /** Qualidade dos dados do dia (gravada por daily.py); ausente em snapshots antigos ou malformada. */
   quality?: Quality;
 }
@@ -28,6 +30,8 @@ const numRow = (o: unknown): Record<string, number | null> | null => {
   return row;
 };
 
+const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((t): t is string => typeof t === "string") : []);
+
 /**
  * Lê history/snapshots.json de forma tolerante: ignora entradas sem data válida; `cds` e `prices` ausentes viram {} e
  * null, e valores não numéricos viram null. Nunca lança — dado ruim aqui não pode derrubar o dashboard. Ordena por data.
@@ -38,16 +42,17 @@ export function parseSnapshots(raw: unknown): Snapshot[] {
   const out: Snapshot[] = [];
   for (const e of list) {
     if (typeof e !== "object" || e === null) continue;
-    const { date, cds, prices, quality, carried } = e as { date?: unknown; cds?: unknown; prices?: unknown; quality?: unknown; carried?: unknown };
+    const { date, cds, prices, quality, carried, cdsRebased } = e as Record<string, unknown>;
     if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const q = parseQuality(quality);
-    const rep = Array.isArray(carried) ? carried.filter((t): t is string => typeof t === "string") : [];
-    out.push({ date, cds: numRow(cds) ?? {}, prices: numRow(prices), ...(rep.length ? { carried: rep } : {}), ...(q ? { quality: q } : {}) });
+    const rep = strList(carried);
+    const reb = strList(cdsRebased);
+    out.push({ date, cds: numRow(cds) ?? {}, prices: numRow(prices), ...(rep.length ? { carried: rep } : {}), ...(reb.length ? { cdsRebased: reb } : {}), ...(q ? { quality: q } : {}) });
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
-/** Variações entre os dois últimos snapshots, só para quem tem valor nos dois e mudou. */
+/** Variações entre os dois últimos snapshots, só para quem tem valor nos dois, mudou e manteve a fonte. */
 export function lastChange(snaps: readonly Snapshot[], tickers: readonly string[]): { from: string; to: string; moves: string[] } | null {
   if (snaps.length < 2) return null;
   const a = snaps[snaps.length - 2] as Snapshot;
@@ -55,7 +60,7 @@ export function lastChange(snaps: readonly Snapshot[], tickers: readonly string[
   const moves = tickers.flatMap((t) => {
     const x = a.cds[t];
     const y = b.cds[t];
-    return x != null && y != null && x !== y ? [`${t} ${x} → ${y} bps`] : [];
+    return x != null && y != null && x !== y && !b.cdsRebased?.includes(t) ? [`${t} ${x} → ${y} bps`] : [];
   });
   return { from: a.date, to: b.date, moves };
 }
