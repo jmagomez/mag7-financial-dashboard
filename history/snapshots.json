@@ -331,6 +331,15 @@
    "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 103.8, "cdsMaxAgeDays": 148, "cdsStale": 4},
    "note": "Fechamento de 24/12 (quinta; meio pregão, 13h ET). Seis preços da barra de cotações do Motley Fool (artigo das 16h37 ET): AAPL 345,67 (+0,95%), MSFT 466,63 (+1,40%), NVDA 141,83 (+0,72%), AMZN 274,21 (+0,35%), META 736,89 (+0,91%), TSLA 393,52 (−0,13%); preço menos variação reproduz os fechamentos de 23/12 e a NVDA tem 2ª fonte (Yahoo/TheStreet, +0,7%). GOOGL 292,91 (+1,21%), do StockAnalysis (S&P Global), incluído em 26/12; antes repetia 289,42 de 23/12. Índices (Company Chronicle/Yahoo): S&P 500 7.430,93 (+0,71%), Dow 50.539,15 (+0,86%), Nasdaq 25.187,15 (+0,63%). Sem CDS novo adotado."
+  },
+  {
+   "date": "2026-12-28",
+   "prices": {"AAPL": 343.76, "MSFT": 463.73, "NVDA": 141.85, "GOOGL": 292.91, "AMZN": 274.04, "META": 729.11, "TSLA": 385.83},
+   "marketCapB": {"AAPL": 4996, "MSFT": 3444, "NVDA": 3404, "GOOGL": 3601, "AMZN": 2963, "META": 1864, "TSLA": 1525},
+   "cds": {"MSFT": 53, "NVDA": 136, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 374, "CRWV": 1294},
+   "carried": ["GOOGL"],
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 107.8, "cdsMaxAgeDays": 152, "cdsStale": 4},
+   "note": "Fechamento de 28/12 (segunda). Preços da barra de cotações do Motley Fool (artigo das 16h56 ET): AAPL 343,76 (-0,6%), MSFT 463,73 (-0,6%), NVDA 141,85 (0,0%), AMZN 274,04 (-0,1%), META 729,11 (-1,1%), TSLA 385,83 (-2,0%); variações conferidas com outra fonte (Portfolio Terminal: AAPL -0,55%, MSFT -0,62%, NVDA +0,01%, AMZN -0,06%, META -1,06%, TSLA -1,95%), e META 729,11 também no HeyGoTrade. GOOGL: fechamento NÃO confirmado (a barra do Fool traz só GOOG, 285,76; fontes divergem: -0,94% e -1,19%); mantido 292,91 de 24/12 (carried). As linhas de 28/12 do StockAnalysis foram capturadas durante o pregão e não foram usadas. Sem CDS novo adotado."
   }
  ]
 }
