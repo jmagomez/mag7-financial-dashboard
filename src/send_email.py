@@ -24,6 +24,7 @@ import os
 import smtplib
 import ssl
 import sys
+import time
 from datetime import date, datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -279,6 +280,36 @@ def build(d, snaps):
     return subject, text, html, bool(breaches)
 
 
+RETRY_WAIT_S = 60
+
+
+def _transitorio(exc, enviando):
+    """Vale tentar de novo sem risco de mandar o e-mail duas vezes? 4.x.x é "tente de novo" por definição do SMTP;
+    queda de rede só conta antes do envio (depois, não dá para saber se o Gmail já aceitou a mensagem)."""
+    if isinstance(exc, smtplib.SMTPResponseException):
+        return 400 <= exc.smtp_code < 500
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return all(400 <= cod < 500 for cod, _ in exc.recipients.values())
+    return not enviando
+
+
+def deliver(user, pwd, rcpt, raw):
+    """Duas tentativas: a Action só dispara no push de data.json, então um 451 passageiro do Gmail custaria o e-mail do dia."""
+    for tentativa in (1, 2):
+        enviando = False
+        try:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=60) as s:
+                s.login(user, pwd)
+                enviando = True
+                s.sendmail(user, rcpt, raw)
+            return
+        except OSError as exc:  # SMTPException é OSError
+            if tentativa == 2 or not _transitorio(exc, enviando):
+                raise
+            print(f"Recusa transitória ({type(exc).__name__}: {exc}); nova tentativa em {RETRY_WAIT_S} s.")
+            time.sleep(RETRY_WAIT_S)
+
+
 def main():
     force = os.environ.get("MAG7_FORCE_SEND") == "1" or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     if "--dry-run" in sys.argv:
@@ -315,9 +346,7 @@ def main():
     msg["Subject"], msg["From"], msg["To"] = subject, user, ", ".join(dest)
     msg.attach(MIMEText(text, "plain", "utf-8"))
     msg.attach(MIMEText(html, "html", "utf-8"))
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
-        s.login(user, pwd)
-        s.sendmail(user, dest + bcc, msg.as_string())
+    deliver(user, pwd, dest + bcc, msg.as_string())
     print(f"E-mail enviado para {dest} | alerta: {alerted}")
     if os.environ.get("MAG7_WRITE_LOG") == "1":
         write_log()
