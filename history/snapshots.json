@@ -340,6 +340,14 @@
    "cdsRebased": ["AMZN", "GOOGL", "META", "MSFT", "ORCL"],
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 9.6, "cdsMaxAgeDays": 20, "cdsStale": 0},
    "note": "Fechamento de 28/12 (segunda). Preços da barra de cotações do Motley Fool (artigo das 16h56 ET): AAPL 343,76 (-0,6%), MSFT 463,73 (-0,6%), NVDA 141,85 (0,0%), AMZN 274,04 (-0,1%), META 729,11 (-1,1%), TSLA 385,83 (-2,0%); variações conferidas com outra fonte (Portfolio Terminal: AAPL -0,55%, MSFT -0,62%, NVDA +0,01%, AMZN -0,06%, META -1,06%, TSLA -1,95%), e META 729,11 também no HeyGoTrade. GOOGL 290,16 (-0,94%), do StockAnalysis (S&P Global, \"At close\" de 28/12), igual à variação do Portfolio Terminal; NVDA 141,85 também no StockAnalysis. CDS novos de 21/12 (mediana dos negócios registrados na DTCC, The Capex Report): ORCL 345, META 111, GOOGL 84, AMZN 84, MSFT 43."
+  },
+  {
+   "date": "2026-12-29",
+   "prices": {"AAPL": 343.4, "MSFT": 461.84, "NVDA": 140.11, "GOOGL": 285.55, "AMZN": 273.99, "META": 722.07, "TSLA": 384.24},
+   "marketCapB": {"AAPL": 4990, "MSFT": 3430, "NVDA": 3363, "GOOGL": 3511, "AMZN": 2963, "META": 1846, "TSLA": 1519},
+   "cds": {"MSFT": 43, "NVDA": 136, "GOOGL": 84, "AMZN": 84, "META": 111, "ORCL": 345, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 10.6, "cdsMaxAgeDays": 21, "cdsStale": 0},
+   "note": "Fechamento de 29/12 (terça). Seis preços da barra de cotações do Motley Fool (artigo das 18h20 ET, depois do pregão): AAPL 343,40 (-0,1%), MSFT 461,84 (-0,4%), NVDA 140,11 (-1,2%), AMZN 273,99 (0,0%), META 722,07 (-1,0%), TSLA 384,24 (-0,4%); preço menos variação reproduz os fechamentos de 28/12 e as variações batem com o Portfolio Terminal (AAPL -0,10%, MSFT -0,41%, NVDA -1,23%, META -0,97%, TSLA -0,41%). NVDA 140,11 e AMZN 273,99 também no StockAnalysis ('At close: 29/12, 4:00 PM EST'). GOOGL 285,55 (-1,59%), do StockAnalysis (S&P Global), igual à variação do Portfolio Terminal; a barra do Motley Fool lista a classe C (GOOG 281,75), não usada. Índices (Motley Fool): S&P 500 7.393,40 (-0,34%), Nasdaq 24.936,33 (-0,61%), Dow 50.455,94 (-0,05%). Sem CDS novo adotado."
   }
  ]
 }
