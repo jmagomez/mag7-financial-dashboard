@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import type { CompanyInput, Derived } from "../types.ts";
-import { VAL_NOTES } from "../ui/notes.ts";
+import { CAPEX_NOTES, VAL_NOTES } from "../ui/notes.ts";
 import { CDS_ALERT, deriveAll, evOf, impliedGrowth, netCashOf, pd5, trailing } from "./finance.ts";
 import { fmtNum } from "./format.ts";
 import { mergeCompanies, type DailyFile, type FundamentalsFile } from "./merge.ts";
@@ -106,6 +106,18 @@ describe("EV: caixa líquido e preferenciais", () => {
     for (const t of ["GOOGL", "NVDA"] as const) {
       assert.ok(nota.includes(`US$ ${fmtNum(semAcoes(t), 1)} bi`), t);
       assert.ok(netCashOf(b.AAPL!) > semAcoes(t), "a Apple teria o maior caixa líquido");
+    }
+  });
+});
+
+describe("notas fixas da aba de crédito", () => {
+  // Em 30/12/2026 a tabela já dizia 64,6 para a Microsoft e a nota logo abaixo, US$ 55 bi.
+  it("CapEx anual citado na nota é o do arquivo", () => {
+    const nota = JSON.stringify(CAPEX_NOTES);
+    const nomes = { AMZN: "Amazon", GOOGL: "Alphabet", META: "Meta", MSFT: "Microsoft" } as const;
+    for (const c of readJson<FundamentalsFile>("fundamentals.json").companies) {
+      const nome = nomes[c.ticker as keyof typeof nomes];
+      if (nome) assert.ok(nota.includes(`${nome} US$ ${fmtNum(c.capex.at(-1)!, 0)} bi`), nome);
     }
   });
 });
