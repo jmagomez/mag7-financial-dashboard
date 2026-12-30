@@ -118,6 +118,19 @@ def test_trimestres_somam_a_receita_anual():
     assert any(e.startswith("GOOGL: trimestres somam") for e in _erros(validate.check_receita_anual, ruim))
 
 
+def test_caixa_anual_fecha_com_capex_e_fcf():
+    """Os dois erros achados em 30/12/2026: caixa de outro ano (Apple) e CapEx errado (Microsoft)."""
+    fund = C.load("fundamentals.json")
+    assert _erros(validate.check_caixa_anual, fund) == []
+    ruim = copy.deepcopy(fund)
+    por = {c["ticker"]: c for c in ruim["companies"]}
+    por["AAPL"]["annual"]["operatingCashFlowB"] = 118.3
+    por["MSFT"]["capex"][-1], por["MSFT"]["fcfAnnual"][-1] = 54.8, 72.9
+    del por["TSLA"]["annual"]["operatingCashFlowB"]
+    erros = _erros(validate.check_caixa_anual, ruim)
+    assert [e.split(":")[0] for e in erros] == ["AAPL", "MSFT", "TSLA"]
+
+
 def test_acoes_no_caixa_e_preferenciais():
     der = _real()
     assert _erros(validate.check_balance, der) == []
