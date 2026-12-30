@@ -277,6 +277,7 @@ def check_balance(raw_der):
 
 
 REV_ANO_TOL_B = 0.4   # US$ bi: folga de arredondamento da soma de 4 trimestres com 1 casa
+CAIXA_ANO_TOL_B = 0.2  # US$ bi: arredondamento de três números com uma casa
 
 
 def check_gross_margin(raw_der):
@@ -301,6 +302,23 @@ def check_receita_anual(fund):
         anual = c["annual"].get("revenueB")
         if len(tri) == 4 and isnum(anual) and abs(sum(tri) - anual) > REV_ANO_TOL_B:
             err(f"{c.get('ticker')}: trimestres somam {sum(tri):.1f}, mas annual.revenueB = {anual}")
+
+
+def check_caixa_anual(fund):
+    """Caixa operacional − CapEx do ano fiscal tem de dar o FCF do mesmo ano.
+
+    Até 30/12/2026 a Apple trazia o caixa operacional de 2024 no ano de 2025, e a
+    Microsoft, CapEx de 54,8 (o balanço diz 64,6). A Amazon publica o FCF com o CapEx
+    líquido de vendas e incentivos: nela, o FCF só não pode ficar abaixo da conta."""
+    for c in fund.get("companies") or []:
+        t, a = c.get("ticker"), c.get("annual") or {}
+        ocf, fcf, capex = a.get("operatingCashFlowB"), c.get("fcfAnnual") or [], c.get("capex") or []
+        if not (isnum(ocf) and fcf and capex):
+            err(f"{t}: annual.operatingCashFlowB, fcfAnnual e capex são obrigatórios")
+            continue
+        dif = fcf[-1] - (ocf - capex[-1])
+        if dif < -CAIXA_ANO_TOL_B or (t != "AMZN" and dif > CAIXA_ANO_TOL_B):
+            err(f"{t}: caixa operacional {ocf} − CapEx {capex[-1]} = {ocf - capex[-1]:.1f}, mas fcfAnnual = {fcf[-1]}")
 
 
 def main():
@@ -444,6 +462,7 @@ def main():
     check_gross_margin((load("fundamentals.json") or {}).get("derived", {}))
     check_balance((load("fundamentals.json") or {}).get("derived", {}))
     check_receita_anual(load("fundamentals.json") or {})
+    check_caixa_anual(load("fundamentals.json") or {})
 
     # --- frescor
     if snap and (today - snap).days > 3:
