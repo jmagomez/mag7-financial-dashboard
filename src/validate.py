@@ -321,11 +321,8 @@ def check_caixa_anual(fund):
             err(f"{t}: caixa operacional {ocf} − CapEx {capex[-1]} = {ocf - capex[-1]:.1f}, mas fcfAnnual = {fcf[-1]}")
 
 
-def main():
-    today = date.today()
-    if "--today" in sys.argv:
-        today = datetime.strptime(sys.argv[sys.argv.index("--today") + 1], "%Y-%m-%d").date()
-
+def carrega_dados():
+    """Os dois arquivos juntos (diário + trimestral), ou exit 1 se um deles não servir."""
     def _bad(x):
         raise ValueError(f"constante inválida no JSON: {x}")
 
@@ -339,10 +336,11 @@ def main():
     if not (d.get("companies") and d["companies"][0].get("annual")):
         print("::error::fundamentals.json ausente ou sem correspondência com data.json (formato diário)")
         sys.exit(1)
-    m, comps = d["meta"], d["companies"]
-    der = d.get("derived", {})
+    return d
 
-    # --- estrutura
+
+def check_estrutura(m, comps, today):
+    """Tickers, chaves obrigatórias de meta e as duas datas. Devolve (geração, pregão)."""
     got = [c.get("ticker") for c in comps]
     if sorted(got) != sorted(TICKERS):
         err(f"companies: tickers esperados {TICKERS}, obtidos {got}")
@@ -359,9 +357,12 @@ def main():
         err("marketSnapshot posterior a generated")
     if gen and gen > today:
         err(f"generated {gen} está no futuro")
+    return gen, snap
 
+
+def check_empresas(m, comps, der):
+    """Campos, tamanhos de série e derivados de cada empresa."""
     nh, nf, nc = len(m["historyLabels"]), len(m["fcfLabels"]), len(m["capexLabels"])
-    tot = 0.0
     for c in comps:
         t = c["ticker"]
         for k in ["price", "weight", "marketCapB"]:
@@ -382,13 +383,19 @@ def main():
             x = c[k]
             if x["revenueB"] and abs(x["netIncomeB"] / x["revenueB"] * 100 - x["netMargin"]) > 0.3:
                 err(f"{t}.{k}: margem líquida declarada não reconcilia")
-        tot += c["marketCapB"]
         if t not in der.get("fcfTTM", {}):
             err(f"derived.fcfTTM sem {t}")
         if t not in der.get("balanceQ2_2026", {}):
             err(f"derived.balanceQ2_2026 sem {t}")
         if t not in der.get("ebitdaImplB", {}) or t not in der.get("fwdEPS", {}):
             err(f"derived.ebitdaImplB/fwdEPS sem {t}")
+
+
+def check_totais(m, comps, der):
+    """Pesos e market caps fecham com o total; o último ponto da série é o do trimestre."""
+    tot = 0.0
+    for c in comps:
+        tot += c["marketCapB"]
     wsum = sum(c["weight"] for c in comps)
     if abs(wsum - 100) > 0.5:
         err(f"soma dos pesos {wsum:.2f} != 100")
@@ -407,27 +414,30 @@ def main():
         if abs(c["weight"] / 100 * m["totalMarketCapT"] * 1000 - c["marketCapB"]) > 2:
             err(f"{c['ticker']}: peso × total != market cap")
 
-    # --- consistência trimestral: rótulos x séries x textos fixos da UI (pega o que a tarefa mensal pode esquecer)
+
+def check_trimestre(m):
+    """Rótulos x séries x textos fixos da UI (pega o que a tarefa mensal pode esquecer)."""
     mq = re.match(r"Q([1-4]) (\d{4})$", m.get("quarterLabel", ""))
     if not mq:
         err(f"meta.quarterLabel inválido: {m.get('quarterLabel')!r} (esperado 'Qn AAAA')")
+        return
+    qn, qy = int(mq.group(1)), int(mq.group(2))
+    want = f"Q{qn}'{qy % 100:02d}"
+    if m["historyLabels"][-1] != want:
+        err(f"historyLabels termina em {m['historyLabels'][-1]!r}, mas quarterLabel={m['quarterLabel']!r} (esperado {want!r})")
+    ui = sorted(p for p in glob.glob(C_path("web/src/ui/*.ts")) if not p.endswith(".test.ts"))
+    if not ui:
+        warn("web/src/ui ausente: textos editoriais fixos não verificados")
     else:
-        qn, qy = int(mq.group(1)), int(mq.group(2))
-        want = f"Q{qn}'{qy % 100:02d}"
-        if m["historyLabels"][-1] != want:
-            err(f"historyLabels termina em {m['historyLabels'][-1]!r}, mas quarterLabel={m['quarterLabel']!r} (esperado {want!r})")
-        ui = sorted(p for p in glob.glob(C_path("web/src/ui/*.ts")) if not p.endswith(".test.ts"))
-        if not ui:
-            warn("web/src/ui ausente: textos editoriais fixos não verificados")
-        else:
-            txt = "\n".join(open(p, encoding="utf-8").read() for p in ui)
-            seen = [(int(y), int(q)) for q, y in re.findall(r"\b([1-4])T ?(20\d\d)\b", txt)]
-            seen += [(int(y), int(q)) for q, y in re.findall(r"\bQ([1-4]) (20\d\d)\b", txt)]
-            if seen and max(seen) < (qy, qn):
-                warn(f"web/src/ui cita no máximo {max(seen)[1]}T {max(seen)[0]}, mas o painel está em {m['quarterLabel']}: revisar rótulos/textos editoriais fixos na UI")
+        txt = "\n".join(open(p, encoding="utf-8").read() for p in ui)
+        seen = [(int(y), int(q)) for q, y in re.findall(r"\b([1-4])T ?(20\d\d)\b", txt)]
+        seen += [(int(y), int(q)) for q, y in re.findall(r"\bQ([1-4]) (20\d\d)\b", txt)]
+        if seen and max(seen) < (qy, qn):
+            warn(f"web/src/ui cita no máximo {max(seen)[1]}T {max(seen)[0]}, mas o painel está em {m['quarterLabel']}: revisar rótulos/textos editoriais fixos na UI")
 
-    # --- CDS
-    refs = {r["ticker"]: r for r in m["cdsRef"]}
+
+def check_cds(m, comps, refs, gen, today):
+    """Níveis, histórico em ordem e data de cada cotação."""
     for t in ("ORCL", "CRWV"):
         if t not in refs or not isnum(refs[t].get("cds")) or not (5 <= refs[t]["cds"] <= 5000):
             err(f"cdsRef sem {t} válido (5–5000 bps)")
@@ -453,48 +463,45 @@ def main():
                 if dd and (today - dd).days > 30:
                     warn(f"CDS {t} com cotação de {dt} ({(today-dd).days} dias) — defasado")
 
-    check_provenance(m, today)
-    check_shares(comps, der)
-    check_wacc(der, today)
-    check_sbc_ev(der, today)
-    check_v2_blocks((load("fundamentals.json") or {}).get("derived", {}), today)
-    check_capex_ttm((load("fundamentals.json") or {}).get("derived", {}))
-    check_gross_margin((load("fundamentals.json") or {}).get("derived", {}))
-    check_balance((load("fundamentals.json") or {}).get("derived", {}))
-    check_receita_anual(load("fundamentals.json") or {})
-    check_caixa_anual(load("fundamentals.json") or {})
 
-    # --- frescor
+def check_frescor(m, snap, today):
     if snap and (today - snap).days > 3:
         warn(f"preços/market cap de {snap} ({(today-snap).days} dias) — defasados")
     for ev in m.get("catalysts", []):
         dd = pdate(ev.get("date", ""), "catalysts")
         if dd and dd < today and not ev.get("done"):
             warn(f"catalisador vencido sem 'done': {ev.get('ticker')} {ev['date']} — atualizar trimestre")
+
+
+def check_brief(m, comps, today):
+    """Briefing do dia: campos, menção obrigatória ao CDS acima de 100 bps e siglas."""
     brief = m.get("dailyBrief")
     if not brief:
         err("meta.dailyBrief ausente")
-    else:
-        for k in ("date", "headline", "bullets", "sources"):
-            if not brief.get(k):
-                err(f"meta.dailyBrief.{k} ausente/vazio")
-        txt = (brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))).upper()
-        for c in comps:
-            if c.get("cds") is not None and c["cds"] > 100 and c["ticker"] not in txt and NAMES[c["ticker"]].upper() not in txt:
-                err(f"{c['ticker']} com CDS {c['cds']} > 100 bps, mas o dailyBrief não menciona o alerta")
-        al = brief.get("alerts", [])
-        if not isinstance(al, list) or len(al) > 4 or any(not isinstance(a, str) or not 0 < len(a) <= 80 for a in al):
-            err("meta.dailyBrief.alerts: lista de até 4 frases de até 80 caracteres (ex.: \"S&P rebaixa Nvidia para AA-\")")
-        bd = pdate(brief.get("date", ""), "dailyBrief.date")
-        if bd and (today - bd).days > 1:
-            warn(f"dailyBrief de {bd} não é de hoje/ontem")
-        # sigla em maiúsculas no briefing que o leitor não tem como decifrar (nem ticker, nem glossário)
-        known = set(glossary()) | set(TICKERS) | ACRONYM_OK
-        full = brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))
-        unk = sorted({t for t in re.findall(r"(?<![A-Za-z0-9/&])[A-Z]{2,5}(?![A-Za-z0-9/&])", full)} - known)
-        if unk:
-            warn(f"dailyBrief usa sigla(s) fora do glossary.json: {', '.join(unk)} — escreva por extenso ou acrescente ao glossário")
+        return
+    for k in ("date", "headline", "bullets", "sources"):
+        if not brief.get(k):
+            err(f"meta.dailyBrief.{k} ausente/vazio")
+    txt = (brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))).upper()
+    for c in comps:
+        if c.get("cds") is not None and c["cds"] > 100 and c["ticker"] not in txt and NAMES[c["ticker"]].upper() not in txt:
+            err(f"{c['ticker']} com CDS {c['cds']} > 100 bps, mas o dailyBrief não menciona o alerta")
+    al = brief.get("alerts", [])
+    if not isinstance(al, list) or len(al) > 4 or any(not isinstance(a, str) or not 0 < len(a) <= 80 for a in al):
+        err("meta.dailyBrief.alerts: lista de até 4 frases de até 80 caracteres (ex.: \"S&P rebaixa Nvidia para AA-\")")
+    bd = pdate(brief.get("date", ""), "dailyBrief.date")
+    if bd and (today - bd).days > 1:
+        warn(f"dailyBrief de {bd} não é de hoje/ontem")
+    # sigla em maiúsculas no briefing que o leitor não tem como decifrar (nem ticker, nem glossário)
+    known = set(glossary()) | set(TICKERS) | ACRONYM_OK
+    full = brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))
+    unk = sorted({t for t in re.findall(r"(?<![A-Za-z0-9/&])[A-Z]{2,5}(?![A-Za-z0-9/&])", full)} - known)
+    if unk:
+        warn(f"dailyBrief usa sigla(s) fora do glossary.json: {', '.join(unk)} — escreva por extenso ou acrescente ao glossário")
 
+
+def check_auditoria(m, comps):
+    """Achados de auditoria e a nota de CDS, que cita o nível atual de cada empresa."""
     aud = m.get("audit")
     if not aud:
         err("meta.audit ausente/vazio")
@@ -508,7 +515,9 @@ def main():
             if c.get("cds") is not None and f"~{c['cds']}" not in n3:
                 err(f"creditNotes[3] não cita o nível atual de {c['ticker']} (~{c['cds']})")
 
-    # --- snapshots
+
+def check_snapshots(m, comps, refs, snap):
+    """history/snapshots.json em ordem, com o pregão de data.json e os mesmos números."""
     try:
         hs = json.load(open("history/snapshots.json", encoding="utf-8"))["snapshots"]
         sd = [pdate(s["date"], "snapshots") for s in hs]
@@ -532,6 +541,8 @@ def main():
     except FileNotFoundError:
         warn("history/snapshots.json ausente")
 
+
+def check_email_log(today):
     try:
         lg = json.load(open("history/email_log.json", encoding="utf-8")).get("lastSent")
         ld = pdate(lg or "", "email_log.lastSent")
@@ -539,6 +550,37 @@ def main():
             err(f"email_log.lastSent {lg} está no futuro")
     except FileNotFoundError:
         warn("history/email_log.json ausente")
+
+
+def main():
+    today = date.today()
+    if "--today" in sys.argv:
+        today = datetime.strptime(sys.argv[sys.argv.index("--today") + 1], "%Y-%m-%d").date()
+
+    d = carrega_dados()
+    m, comps, der = d["meta"], d["companies"], d.get("derived", {})
+    gen, snap = check_estrutura(m, comps, today)
+    check_empresas(m, comps, der)
+    check_totais(m, comps, der)
+    check_trimestre(m)
+    refs = {r["ticker"]: r for r in m["cdsRef"]}
+    check_cds(m, comps, refs, gen, today)
+    check_provenance(m, today)
+    check_shares(comps, der)
+    check_wacc(der, today)
+    check_sbc_ev(der, today)
+    fund = load("fundamentals.json") or {}
+    check_v2_blocks(fund.get("derived", {}), today)
+    check_capex_ttm(fund.get("derived", {}))
+    check_gross_margin(fund.get("derived", {}))
+    check_balance(fund.get("derived", {}))
+    check_receita_anual(fund)
+    check_caixa_anual(fund)
+    check_frescor(m, snap, today)
+    check_brief(m, comps, today)
+    check_auditoria(m, comps)
+    check_snapshots(m, comps, refs, snap)
+    check_email_log(today)
 
     for w in warnings:
         print(f"::warning::{w}")
