@@ -67,6 +67,10 @@
             "headline": {"type": "string", "minLength": 1},
             "bullets": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
             "sources": {"type": "array", "items": {"$ref": "#/$defs/link"}},
+            "alerts": {
+              "type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 80},
+              "description": "Opcional: fato novo que o script não calcula (rating, resultado). Vai para o assunto do e-mail do dia."
+            },
             "date": {"$ref": "#/$defs/isoDate"}
           }
         },

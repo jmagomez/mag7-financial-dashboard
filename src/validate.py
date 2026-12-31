@@ -482,6 +482,9 @@ def main():
         for c in comps:
             if c.get("cds") is not None and c["cds"] > 100 and c["ticker"] not in txt and NAMES[c["ticker"]].upper() not in txt:
                 err(f"{c['ticker']} com CDS {c['cds']} > 100 bps, mas o dailyBrief não menciona o alerta")
+        al = brief.get("alerts", [])
+        if not isinstance(al, list) or len(al) > 4 or any(not isinstance(a, str) or not 0 < len(a) <= 80 for a in al):
+            err("meta.dailyBrief.alerts: lista de até 4 frases de até 80 caracteres (ex.: \"S&P rebaixa Nvidia para AA-\")")
         bd = pdate(brief.get("date", ""), "dailyBrief.date")
         if bd and (today - bd).days > 1:
             warn(f"dailyBrief de {bd} não é de hoje/ontem")

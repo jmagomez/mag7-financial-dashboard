@@ -17,6 +17,8 @@ TICKERS = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA"]
 NAMES = {"AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "Nvidia", "GOOGL": "Alphabet",
          "AMZN": "Amazon", "META": "Meta", "TSLA": "Tesla"}
 CDS_ALERT = 100      # bps: acima disso a Mag 7 vira alerta (painel, e-mail, briefing)
+PRICE_EVENT_PCT = 5  # variação de preço (%) entre os dois últimos pregões que vira "novo alerta" no assunto do e-mail
+CDS_EVENT_PCT = 15   # idem para a variação do CDS
 CDS_R = 0.40         # recuperação assumida na PD implícita
 CDS_LOG_KEEP = 6     # entradas de meta.cdsLog mantidas em data.json (as antigas ficam no histórico do git)
 # Proveniência (meta.provenance): primary = emissor/bolsa/SEC; secondary = agregador ou imprensa; derived = calculado de outros valores.
