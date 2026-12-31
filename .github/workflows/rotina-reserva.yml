@@ -1,16 +1,84 @@
 name: Rotina de reserva
+
+# A rotina diária com pesquisa roda no Claude, por volta das 7h30. Se o e-mail do dia não saiu, esta publica uma edição
+# automática só com os fechamentos (src/reserva.py) e a envia. Se já saiu, termina em segundos sem fazer nada.
+# São quatro horários porque o agendador do GitHub atrasa e descarta execuções; a trava do dia impede e-mail repetido.
 on:
-  push:
-    branches: [feat/rotina-reserva-github]
+  schedule:
+    - cron: "40 12,14,16,18 * * 1-5" # 9h40, 11h40, 13h40 e 15h40 em Brasília
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Ensaio: busca e confere os preços, sem gravar nem enviar"
+        type: boolean
+        default: true
+
 permissions:
-  contents: read
+  contents: write # data.json, snapshots e trava do dia
+  actions: write # aciona o pages.yml: push feito com o GITHUB_TOKEN não dispara outros workflows
+
+# A mesma fila do enviar-dashboard.yml: os dois leem e gravam a trava do dia.
+concurrency:
+  group: enviar-dashboard
+  cancel-in-progress: false
+
 jobs:
-  ensaio:
+  reserva:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python src/reserva.py --ensaio
+
+      - name: Ensaio
+        if: inputs.ensaio
+        run: python src/reserva.py --ensaio
+
+      - name: Montar a edição, se o e-mail do dia não saiu
+        id: montar
+        if: ${{ !inputs.ensaio }}
+        run: python src/reserva.py
+
+      - name: Validar e gravar os dados
+        id: gravar
+        if: steps.montar.outputs.publicar == 'true'
+        run: |
+          python src/validate.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json history/snapshots.json
+          git diff --cached --quiet || git commit -m "dados: edição automática de $(TZ=America/Sao_Paulo date +%d/%m/%Y), sem pesquisa [skip-email]"
+          # Sem rebase: se a rotina principal publicou neste meio-tempo, o push falha e a edição dela prevalece.
+          if git push origin HEAD:main; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::a main mudou durante a montagem; edição automática descartada (o próximo horário confere de novo)"
+          fi
+
+      - name: Enviar o e-mail e gravar a trava do dia
+        if: steps.gravar.outputs.ok == 'true'
+        env:
+          MAG7_SMTP_USER: ${{ secrets.MAG7_SMTP_USER }}
+          MAG7_SMTP_APP_PASSWORD: ${{ secrets.MAG7_SMTP_APP_PASSWORD }}
+          MAG7_EMAIL_DEST: ${{ secrets.MAG7_EMAIL_DEST }}
+          MAG7_EMAIL_BCC: ${{ secrets.MAG7_EMAIL_BCC }}
+          MAG7_WRITE_LOG: "1"
+        run: |
+          python src/send_email.py
+          git add history/email_log.json
+          git diff --cached --quiet || git commit -m "chore: trava de e-mail do dia [skip-email]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::warning::não consegui gravar a trava; grave history/email_log.json à mão ([skip-email])"
+
+      - name: Publicar o painel
+        if: steps.gravar.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
