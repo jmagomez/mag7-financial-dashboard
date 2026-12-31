@@ -19,6 +19,7 @@ Público: analistas CFA / setor de tecnologia. Postura: especialista em finança
 | `src/daily.py` | Aplica o *delta* do dia a `data.json` + snapshot de forma determinística e roda `validate.py`. O market cap é preço × `derived.sharesOut` de `fundamentals.json` (recusa se faltar ticker, total ou data). Grava também `meta.provenance` (preços, market cap e peso `derived`, CDS por empresa; a âncora é a capa mais antiga de `sharesOut`). O validador avisa se essa âncora tiver mais de 90 dias, se as ações recalculadas (market cap ÷ preço) divergirem mais de 2% das reportadas, e bloqueia tier inválido ou `asOf` incoerente com `marketSnapshot`/`cdsAsOf`. Só escreve `data.json` e `history/snapshots.json`. |
 | `src/validate.py` | Bloqueia o envio em erro; avisa em dado velho. Mesmas regras no CI. |
 | `src/send_email.py` | E-mail executivo (Action `enviar-dashboard.yml`, disparada por push em `data.json`). |
+| `src/reserva.py` | Edição automática para o dia em que a rotina não publica: fechamentos do Yahoo Finance + `daily.py`, sem pesquisa. Chamada por `rotina-reserva.yml`. |
 | `web/` | Apresentação (Vite + TypeScript) + cálculos derivados; lê `data.json`, `fundamentals.json`, `history/snapshots.json`, `glossary.json`. Deploy: `pages.yml`. O `index.html` da raiz foi aposentado (commit `3acacf7`). |
 
 ## Rotina diária (dias úteis) — procedimento
@@ -35,11 +36,18 @@ Público: analistas CFA / setor de tecnologia. Postura: especialista em finança
 7. **Verificar** os arquivos remotos contra os locais.
 8. **Avisar o dono: o canal é o e-mail do dia**, que sai pela Action e não depende da sessão. `send_email.py` calcula os fatos novos (preço ±5%, CDS ±15% ou que cruzou 100 bps) e põe "🔴 NOVO ALERTA" no assunto; "⚠️ ALERTA" quer dizer só que o CDS acima de 100 bps persiste. **Mudança de rating e divulgação de resultado o script não enxerga**: declare em `dailyBrief.alerts` (até 4 frases de até 80 caracteres; só fato novo do dia; omita se não houver).
    Push é complemento opcional: se a sessão tiver a ferramenta PushNotification **e** houver fato novo, use-a. Se não tiver, siga em frente e não relate como falha.
-   **Falha da rotina ou bloqueio de validação**: diga na mensagem final o que falhou e o que ficou por fazer. Se o e-mail do dia não sair, o vigia do repositório `b3-derivatives-dashboard` (`scripts/vigia.py`, depois das 9h30 de Brasília) fica vermelho e o GitHub avisa por e-mail. Ele existe porque de 26/10 a 31/12/2026 a rotina deixou de publicar em 9 de 49 dias úteis sem nenhum aviso.
+   **Falha da rotina ou bloqueio de validação**: diga na mensagem final o que falhou e o que ficou por fazer. Se o e-mail do dia não sair, a rotina de reserva do GitHub publica uma edição automática (abaixo); se nem ela sair, o vigia do repositório `b3-derivatives-dashboard` (`scripts/vigia.py`) fica vermelho e o GitHub avisa por e-mail. Os dois existem porque de 26/10 a 31/12/2026 a rotina deixou de publicar em 9 de 49 dias úteis sem nenhum aviso.
 
 Não incorporar novo trimestre na rotina diária (é a tarefa mensal/manual, abaixo).
 
 **Primeira execução depois da Fase 3d**: o market cap passa de ações implícitas (âncora de 27/08/2026) para ações reportadas; cada empresa muda até ~0,5% e o total, ~−0,05% (22.785 → 22.775 bi). Cite isso uma vez em `snapshotNote` (degrau de método, não de preço) e na `priceNote` (o script já reescreve a frase do método).
+
+## Rotina de reserva (GitHub)
+Esta rotina roda no Claude porque pesquisa CDS, ratings e notícias e escreve o briefing; o GitHub sozinho só executa script. O `rotina-reserva.yml` cobre a falta dela: em dia útil, a partir das 9h40 de Brasília, se `email_log.lastSent` não é hoje, `src/reserva.py` publica os fechamentos, com o título "Edição automática, sem pesquisa", e envia o e-mail.
+- **Não toca** em CDS, `cdsNote`, `cdsLog`, `audit` nem `catalysts`: nada que não foi verificado muda de data.
+- **Para com erro** (e o GitHub avisa) se faltar uma das 7 ações, se o fechamento anterior do Yahoo diferir mais de 0,5% do publicado (desdobramento) ou se a variação passar de 25%. Nesses casos é preciso gente.
+- **Rotina atrasada, com a edição automática já no ar**: faça o procedimento inteiro normalmente, com todos os commits em `[skip-email]` (o e-mail do dia já saiu). A edição com pesquisa substitui a automática no painel.
+- **Testar**: *Actions → Rotina de reserva → Run workflow* com "Ensaio" marcado compara o Yahoo com os últimos 10 snapshots, sem gravar nem enviar.
 
 ## Novo trimestre (tarefa mensal/manual) — só `fundamentals.json`
 **Gatilho**: as 7 empresas divulgaram o trimestre-alvo (releases/SEC). Antes disso, só o status mensal; nada é alterado.
@@ -121,10 +129,13 @@ O `ci.yml` executa `validate.py` e o dry-run do e-mail em todo PR. Rodar
 | `validate.yml` | `validate.py` e dry-run do e-mail | push na `main`, manual | não (`contents: read`) |
 | `enviar-dashboard.yml` | envia o e-mail e grava a trava do dia | push em `data.json`; manual | **sim** (`history/email_log.json`) |
 | `pages.yml` | publica o painel | push em `web/`, `data.json`, `fundamentals.json`; manual | não (publica no Pages) |
+| `rotina-reserva.yml` | edição automática e e-mail, só se o do dia não saiu | `40 12,14,16,18 * * 1-5`; manual (ensaio) | **sim** (`data.json`, snapshots, trava) |
 | `sincronizar-convencoes.yml` | traz o `CONVENCOES-COMUNS.md` canônico | `17 8 * * 1`; manual | **sim** (via PR) |
 
-Nenhum cron: a rotina diária e a mensal são tarefas agendadas do agente, não
-do GitHub. O que o Actions faz é reagir ao push.
+A rotina diária e a mensal são tarefas agendadas do agente, não do GitHub. O
+cron da reserva só age quando a diária falta; o resto do Actions reage ao push.
+Push feito com o `GITHUB_TOKEN` não dispara workflow: por isso a reserva envia o
+e-mail ela mesma e aciona o `pages.yml` por `gh workflow run`.
 
 O gatilho do e-mail é o push em `data.json`, e só ele. É por isso que a ordem
 dos commits importa (ver "E-mail: exatamente um por dia") e que mudanças só em
