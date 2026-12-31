@@ -5,12 +5,13 @@ Regras de envio (nesta ordem):
   1. Commit com "[skip-email]" na mensagem  -> NÃO envia (manutenção / etapas intermediárias).
   2. workflow_dispatch ou MAG7_FORCE_SEND=1 -> envia sempre (teste/reenvio manual).
   3. Trava diária: se history/email_log.json registra envio na data de hoje
-     (fuso America/Sao_Paulo) -> NÃO envia. O arquivo é gravado pela rotina diária
-     (commit [skip-email]) logo APÓS o commit final de data.json, pois a Action
-     não tem permissão de escrita no repositório. Com o workflow de docs/proposed/fase4/
-     (contents: write + MAG7_WRITE_LOG=1) é a própria Action que grava e commita o arquivo.
+     (fuso America/Sao_Paulo) -> NÃO envia. A própria Action grava e commita o
+     arquivo depois do envio (enviar-dashboard.yml, MAG7_WRITE_LOG=1).
 
-Conteúdo: alerta de CDS (>100 bps), briefing do dia, o que mudou desde o snapshot
+Assunto: "🔴 NOVO ALERTA" quando há fato novo (ver new_alerts); "⚠️ ALERTA" quando só
+persiste CDS acima de 100 bps. É o canal de aviso da rotina: não depende de push.
+
+Conteúdo: novos alertas, CDS acima de 100 bps, briefing do dia, o que mudou desde o snapshot
 anterior (preço e CDS), tabela de indicadores-chave recalculados, CDS com data da
 cotação, próximos catalisadores e itens de auditoria de severidade alta.
 
@@ -25,13 +26,23 @@ import smtplib
 import ssl
 import sys
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from html import escape as esc
 from zoneinfo import ZoneInfo
 
-from common import CDS_ALERT, CDS_STALE_DAYS, cds_quality, glossary, load_data, pd5
+from common import (
+    CDS_ALERT,
+    CDS_EVENT_PCT,
+    CDS_STALE_DAYS,
+    NAMES,
+    PRICE_EVENT_PCT,
+    cds_quality,
+    glossary,
+    load_data,
+    pd5,
+)
 
 URL = "https://jmagomez.github.io/mag7-financial-dashboard/"
 REPO = "https://github.com/jmagomez/mag7-financial-dashboard"
@@ -62,8 +73,8 @@ def commit_message():
 
 
 def write_log(note="Gravado pela Action de envio logo após o e-mail (MAG7_WRITE_LOG=1)."):
-    """Trava de 1 e-mail/dia gravada pelo próprio envio (E1/E2). Só roda com MAG7_WRITE_LOG=1 (o workflow proposto em
-    docs/proposed/fase4/ liga e faz o commit [skip-email]); sem a variável, nada muda e a rotina diária segue gravando o arquivo."""
+    """Trava de 1 e-mail/dia gravada pelo próprio envio (E1/E2). Só roda com MAG7_WRITE_LOG=1, que o
+    enviar-dashboard.yml liga; é ele também que faz o commit [skip-email]."""
     with open(LOG, "w", encoding="utf-8") as f:
         json.dump({"lastSent": today_br().isoformat(), "note": note}, f, ensure_ascii=False)
         f.write("\n")
@@ -105,6 +116,34 @@ def cut(text, limit=80):
     return text[:limit + 1].rsplit(" ", 1)[0].rstrip(" ,;:—") + "…"
 
 
+def _pregao_novo(m, snap):
+    """O snapshot é do dia útil anterior ao e-mail? Sem isso, um feriado repetiria o alerta do pregão já avisado."""
+    try:
+        ref = date.fromisoformat(m["generated"]) - timedelta(days=1)
+    except (KeyError, ValueError):
+        return False
+    while ref.weekday() > 4:
+        ref -= timedelta(days=1)
+    return snap.get("date", "") >= ref.isoformat()
+
+
+def new_alerts(m, snap, price_rows, cds_moves):
+    """Fatos novos do dia: preço ±5%, CDS ±15% ou que cruzou 100 bps, e o que a rotina declarou (rating, resultado)."""
+    out = []
+    if snap and _pregao_novo(m, snap):
+        big = [(t, v) for t, v in price_rows.items() if v is not None and abs(v) >= PRICE_EVENT_PCT]
+        for t, v in sorted(big, key=lambda x: -abs(x[1])):
+            out.append(f"{NAMES[t]} {'+' if v > 0 else ''}{fmt(v, 1, '%')}")
+        for t, a, b, obs in cds_moves:
+            crossed = t in NAMES and a <= CDS_ALERT < b
+            if crossed or (not obs and abs(chg(a, b) or 0) >= CDS_EVENT_PCT):
+                out.append(f"CDS {t} {a:g}→{b:g} bps" + (" (fonte nova)" if obs else ""))
+    brief = m.get("dailyBrief") or {}
+    if brief.get("date") == m.get("generated"):
+        out += brief.get("alerts") or []
+    return out
+
+
 def build(d, snaps):
     m, comps, der = d["meta"], d["companies"], d.get("derived", {})
     gen = m.get("generated", "")
@@ -135,6 +174,8 @@ def build(d, snaps):
             a, b = c0["cds"].get(t), c1["cds"].get(t)
             if a is not None and b is not None and a != b:
                 cds_moves.append((t, a, b, " — fonte nova: não é variação de um dia" if t in c1.get("cdsRebased", ()) else ""))
+
+    news = new_alerts(m, p1, price_rows, cds_moves)
 
     # tabela de indicadores-chave (recalculados como no front-end)
     rows = []
@@ -202,9 +243,13 @@ def build(d, snaps):
 
     alert_html = ""
     if breaches:
-        items = ", ".join(f"{t} {v:g} bps" for t, v in breaches)
+        items = ", ".join(f"{t} {v:g} bps" + (f" (cotação de {dbr(asof[t])})" if asof.get(t) else "") for t, v in breaches)
         alert_html = ('<div style="background:#fdecea;border:1px solid #f5c2c0;border-radius:10px;padding:12px 16px;'
                       f'margin:0 0 16px;color:#a11;font-size:14px"><b>⚠️ ALERTA:</b> CDS acima de {CDS_ALERT} bps — {items}.</div>')
+
+    if news:
+        alert_html = ('<div style="background:#a11;border-radius:10px;padding:12px 16px;margin:0 0 10px;color:#fff;font-size:14px">'
+                      f'<b>🔴 NOVO ALERTA:</b> {esc("; ".join(news))}.</div>') + alert_html
 
     brief = m.get("dailyBrief") or {}
     brief_html = ""
@@ -264,6 +309,8 @@ def build(d, snaps):
           f'<a href="{REPO}" style="color:#999">Repositório</a></p></div>')
 
     lines = [f"Magnificent 7 - Briefing diário ({dbr(gen)})", URL]
+    if news:
+        lines.append("NOVO ALERTA: " + "; ".join(news))
     if breaches:
         lines.append("ALERTA: " + ", ".join(f"{t} {v:g} bps" for t, v in breaches))
     if brief:
@@ -274,10 +321,10 @@ def build(d, snaps):
         lines += ["", qual_txt]
     text = "\n".join(lines) + "\n" + gl_txt + ("\n" if gl_txt else "")
 
-    prefix = "⚠️ ALERTA — " if breaches else ""
+    prefix = f"🔴 NOVO ALERTA: {cut('; '.join(news), 60)} — " if news else "⚠️ ALERTA — " if breaches else ""
     head = brief.get("headline") if brief else ""
     subject = f"{prefix}Mag 7 · {dbr(gen)}" + (f" — {cut(head)}" if head else "")
-    return subject, text, html, bool(breaches)
+    return subject, text, html, bool(breaches or news)
 
 
 RETRY_WAIT_S = 60
