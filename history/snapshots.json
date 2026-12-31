@@ -348,6 +348,14 @@
    "cds": {"MSFT": 43, "NVDA": 136, "GOOGL": 84, "AMZN": 84, "META": 111, "ORCL": 345, "CRWV": 1294},
    "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 10.6, "cdsMaxAgeDays": 21, "cdsStale": 0},
    "note": "Fechamento de 29/12 (terça). Seis preços da barra de cotações do Motley Fool (artigo das 18h20 ET, depois do pregão): AAPL 343,40 (-0,1%), MSFT 461,84 (-0,4%), NVDA 140,11 (-1,2%), AMZN 273,99 (0,0%), META 722,07 (-1,0%), TSLA 384,24 (-0,4%); preço menos variação reproduz os fechamentos de 28/12 e as variações batem com o Portfolio Terminal (AAPL -0,10%, MSFT -0,41%, NVDA -1,23%, META -0,97%, TSLA -0,41%). NVDA 140,11 e AMZN 273,99 também no StockAnalysis ('At close: 29/12, 4:00 PM EST'). GOOGL 285,55 (-1,59%), do StockAnalysis (S&P Global), igual à variação do Portfolio Terminal; a barra do Motley Fool lista a classe C (GOOG 281,75), não usada. Índices (Motley Fool): S&P 500 7.393,40 (-0,34%), Nasdaq 24.936,33 (-0,61%), Dow 50.455,94 (-0,05%). Sem CDS novo adotado."
+  },
+  {
+   "date": "2026-12-30",
+   "prices": {"AAPL": 339.98, "MSFT": 462.17, "NVDA": 136.67, "GOOGL": 282.05, "AMZN": 271.84, "META": 705.19, "TSLA": 387.54},
+   "marketCapB": {"AAPL": 4941, "MSFT": 3432, "NVDA": 3280, "GOOGL": 3468, "AMZN": 2939, "META": 1803, "TSLA": 1532},
+   "cds": {"MSFT": 43, "NVDA": 136, "GOOGL": 84, "AMZN": 84, "META": 111, "ORCL": 345, "CRWV": 1294},
+   "quality": {"pricesTier": "secondary", "cdsCount": 5, "cdsAvgAgeDays": 11.6, "cdsMaxAgeDays": 22, "cdsStale": 0},
+   "note": "Fechamento de 30/12 (quarta). Seis preços da barra de cotações do Motley Fool (artigo das 17h15 ET, depois do pregão): AAPL 339,98 (-1,0%), MSFT 462,17 (+0,1%), NVDA 136,67 (-2,5%), AMZN 271,84 (-0,8%), META 705,19 (-2,3%), TSLA 387,54 (+0,9%); preço menos variação reproduz os fechamentos de 29/12 e as variações batem com o Portfolio Terminal (AAPL -1,00%, MSFT +0,07%, NVDA -2,46%, AMZN -0,78%, META -2,34%, TSLA +0,86%). GOOGL 282,05 (-1,23%), do StockAnalysis (S&P Global, 'At close: 30/12, 4:00 PM EST'), igual à variação do Portfolio Terminal; a barra do Motley Fool lista a classe C (GOOG 278,39), não usada. Índices (Motley Fool): S&P 500 7.331,44 (-0,84%), Nasdaq 24.729,82 (-0,83%), Dow 49.962,51 (-0,98%). Sem CDS novo adotado."
   }
  ]
 }
