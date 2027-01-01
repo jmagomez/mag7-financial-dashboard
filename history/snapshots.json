@@ -242,7 +242,7 @@
    "marketCapB": {"AAPL": 5119, "MSFT": 3400, "NVDA": 3201, "GOOGL": 3474, "AMZN": 2785, "META": 1665, "TSLA": 1380},
    "cds": {"MSFT": 53, "NVDA": 143, "GOOGL": 67, "AMZN": 68, "META": 119, "ORCL": 356, "CRWV": 1233},
    "quality": {"pricesTier": "derived", "cdsCount": 5, "cdsAvgAgeDays": 91.6, "cdsMaxAgeDays": 133, "cdsStale": 4},
-   "note": "Fechamento de 09/12 (quarta). MSFT 457,89, NVDA 132,82 e TSLA 349,02 em duas fontes (Vista Global; Swingfolio/Wisevoter). AAPL, GOOGL, AMZN e META DERIVADOS: fechamento de 08/12 × variação % (Swingfolio: -0,50%, -0,71%, -0,72%, -1,43%). Índices: S&P 500 7.258,07 (+0,01%), Nasdaq Composite 24.063,38 (+0,16%), Dow 50.735,17 (-0,01%). Fed +0,25 p.p. (4,00%-4,25%). Nvidia +2,3% com relato não confirmado do 10-Q. CDS: sem cotação nova."
+   "note": "Fechamento de 09/12 (quarta). MSFT 457,89, NVDA 132,82 e TSLA 349,02 em duas fontes (Vista Global; Swingfolio/Wisevoter). AAPL, GOOGL, AMZN e META DERIVADOS: fechamento de 08/12 × variação % (Swingfolio: -0,50%, -0,71%, -0,72%, -1,43%). Índices: S&P 500 7.258,07 (+0,01%), Nasdaq 24.063,38 (+0,16%), Dow 50.735,17 (-0,01%). Fed +0,25 p.p. (4,00%-4,25%). Nvidia +2,3% com relato não confirmado do 10-Q. CDS: sem cotação nova."
   },
   {
    "date": "2026-12-10",
