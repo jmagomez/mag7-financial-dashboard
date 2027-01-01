@@ -105,10 +105,10 @@ def test_cds_so_muda_quando_ha_cotacao_nova(base):
     d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
     before = {c["ticker"]: c["cds"] for c in d["companies"]}
     delta = _delta(d)
-    delta["cds"] = {"META": {"bps": 125, "asOf": "2026-11-09"}}
+    delta["cds"] = {"META": {"bps": 125, "asOf": "2099-01-01"}}
     nd, _ = daily.apply(d, s, delta)
     after = {c["ticker"]: c["cds"] for c in nd["companies"]}
-    assert after["META"] == 125 and nd["meta"]["cdsAsOf"]["META"] == "2026-11-09"
+    assert after["META"] == 125 and nd["meta"]["cdsAsOf"]["META"] == "2099-01-01"
     assert {k: v for k, v in after.items() if k != "META"} == {k: v for k, v in before.items() if k != "META"}
 
 
@@ -183,7 +183,7 @@ def test_validador_compara_com_o_pregao_anterior_e_nao_com_o_proprio_dia():
 def test_troca_de_fonte_do_cds_e_marcada_no_snapshot_e_no_email(base):
     import send_email as S
     d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
-    q = {"META": {"bps": 105, "asOf": "2026-12-23", "newSource": True}, "NVDA": {"bps": 130, "asOf": "2026-12-23"}}
+    q = {"META": {"bps": 105, "asOf": "2099-01-01", "newSource": True}, "NVDA": {"bps": 130, "asOf": "2099-01-01"}}
     nd, ns = daily.apply(d, s, {**_delta(d), "cds": q})
     assert ns["snapshots"][-1]["cdsRebased"] == ["META"] and '"cdsRebased": ["META"]' in daily.dump_snaps(ns)
     texto = S.build(C.merge(nd, C.load("fundamentals.json")), ns["snapshots"])[1]
@@ -195,7 +195,7 @@ def test_troca_de_fonte_do_cds_e_marcada_no_snapshot_e_no_email(base):
 
 def test_cds_conferido_vai_para_o_snapshot(base):
     d, s = copy.deepcopy(base[0]), copy.deepcopy(base[1])
-    _, ns = daily.apply(d, s, {**_delta(d), "cds": {"META": {"bps": 400, "asOf": "2026-12-23", "jump": True}}})
+    _, ns = daily.apply(d, s, {**_delta(d), "cds": {"META": {"bps": 400, "asOf": "2099-01-01", "jump": True}}})
     assert ns["snapshots"][-1]["jumpCds"] == ["META"] and '"jumpCds": ["META"]' in daily.dump_snaps(ns)
 
 
@@ -211,3 +211,17 @@ def test_email_nao_mostra_zero_para_preco_repetido():
     assert "0,0%" in linha(snaps)
     snaps[-1]["carried"] = ["GOOGL"]
     assert "0,0%" not in linha(snaps) and "n/d" in linha(snaps)
+
+
+def test_delta_velho_nao_faz_o_painel_voltar_no_tempo(base):
+    d, s = base
+    with pytest.raises(SystemExit, match="anterior ao pregão publicado"):
+        daily.apply(copy.deepcopy(d), copy.deepcopy(s), _delta(d, 1.0, trade="2026-10-01", today="2099-01-02"))
+    velha = {**_delta(d), "cds": {"META": {"bps": 90, "asOf": "2026-01-02"}}}
+    with pytest.raises(SystemExit, match="cds.META"):
+        daily.apply(copy.deepcopy(d), copy.deepcopy(s), velha)
+
+
+def test_nota_de_cds_mantem_o_ponto_final_da_frase():
+    nota = daily.sync_credit_note("Meta ~115. Nvidia (~60). Oracle ~1.294.", {"META": 118, "NVDA": 61, "ORCL": 345})
+    assert nota == "Meta ~118. Nvidia (~61). Oracle ~345."

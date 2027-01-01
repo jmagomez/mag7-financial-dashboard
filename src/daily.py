@@ -136,7 +136,7 @@ def sync_credit_note(n, levels):
         return f"{v:,}".replace(",", ".")
     for t, v in levels.items():
         name = C.NAMES.get(t) or {"ORCL": "Oracle", "CRWV": "CoreWeave"}[t]
-        n = re.sub(rf"({name} \(?)~[\d.]+", rf"\g<1>~{lvl(v)}", n)
+        n = re.sub(rf"({name} \(?)~\d+(?:\.\d+)*", rf"\g<1>~{lvl(v)}", n)  # o ponto final da frase não é do número
     return n
 
 
@@ -190,6 +190,8 @@ def apply(d, snaps, delta, fund=None):
         raise SystemExit(f"prices sem: {missing}")
     if trade > today:
         raise SystemExit("tradeDate no futuro")
+    if trade < m["marketSnapshot"]:
+        raise SystemExit(f"tradeDate {trade} é anterior ao pregão publicado ({m['marketSnapshot']}): o painel voltaria no tempo")
     carried = delta.get("carried") or []
     check_repeated(px, snaps["snapshots"], trade, carried, delta.get("flat") or [])
     jump = delta.get("jump") or []
@@ -212,6 +214,8 @@ def apply(d, snaps, delta, fund=None):
     # CDS: só cotações novas
     refs = {r["ticker"]: r for r in m["cdsRef"]}
     for t, q in (delta.get("cds") or {}).items():
+        if q["asOf"] < m["cdsAsOf"].get(t, ""):
+            raise SystemExit(f"cds.{t}: cotação de {q['asOf']} é anterior à publicada ({m['cdsAsOf'][t]}); envie só cotação nova")
         if t in refs:
             refs[t]["cds"] = q["bps"]
         else:
