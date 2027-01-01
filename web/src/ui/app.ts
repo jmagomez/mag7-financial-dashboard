@@ -89,7 +89,7 @@ function panel(route: Route, m: ViewModel): VNode {
         h(
           "nav",
           { class: "seg", "aria-label": "Métrica do histórico" },
-          ...HIST_METRICS.map((x) => h("a", { href: metricHash(x.id), "aria-current": x.id === metric ? "page" : undefined }, x.label)),
+          ...HIST_METRICS.map((x) => h("a", { href: metricHash(x.id), "data-foco": `metrica-${x.id}`, "aria-current": x.id === metric ? "page" : undefined }, x.label)),
         ),
         lineFrame(historySpec(m, metric)),
         notes(metric === "fcf" ? FCF_NOTES : HIST_NOTES),

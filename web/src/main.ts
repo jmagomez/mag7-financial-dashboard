@@ -5,6 +5,7 @@ import { toCsv } from "./lib/csv.ts";
 import { mount } from "./lib/vdom.ts";
 import { appView, type State } from "./ui/app.ts";
 import { csvFilename, csvTable } from "./ui/csv.ts";
+import { devolveEstado, guardaEstado } from "./ui/estado-dom.ts";
 import { buildModel } from "./ui/model.ts";
 import { acompanhaTela } from "./ui/tela.ts";
 import type { DailyFile, FundamentalsFile } from "./lib/merge.ts";
@@ -24,11 +25,13 @@ function render(): void {
   if (!root) return;
   // Data em Nova York: a etiqueta de preços conta pregões da NYSE ("en-CA" escreve AAAA-MM-DD).
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  const antes = guardaEstado(root);
   root.replaceChildren(mount(appView(state, parseRoute(location.hash), today)));
   // Tabelas que rolam na horizontal precisam ser alcançáveis pelo teclado (axe: scrollable-region-focusable).
   root.querySelectorAll<HTMLElement>(".tw").forEach((el) => {
     el.tabIndex = 0;
   });
+  devolveEstado(root, antes);
   // O hashchange dispara depois do handler de teclado e a renderização troca o DOM: o foco tem de ser dado aqui, no elemento novo.
   if (focusAfterRender) {
     document.getElementById(focusAfterRender)?.focus();

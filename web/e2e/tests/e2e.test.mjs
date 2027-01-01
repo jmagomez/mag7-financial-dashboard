@@ -93,6 +93,21 @@ describe("interação", () => {
     await context.close();
   });
 
+  test("ordenar pelo teclado mantém o foco, as tabelas abertas e a rolagem", async () => {
+    const { context, page } = await open(browser, "#val", { viewport: { width: 420, height: 800 } });
+    await page.click("#c-pe details summary");
+    await page.focus("th a[data-foco=ordena-evSales]"); // última coluna: fora da tela no celular
+    const rolagem = () => page.$eval(".tw:has(caption:text('Múltiplos'))", (t) => t.scrollLeft);
+    const antes = await rolagem();
+    assert.ok(antes > 0);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("th[aria-sort=descending]:has-text('EV/Vendas')");
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-foco")), "ordena-evSales");
+    assert.equal(await page.$eval("#c-pe details", (d) => d.open), true);
+    assert.equal(await rolagem(), antes);
+    await context.close();
+  });
+
   test("tabela de indicadores: período e ordenação por link", async () => {
     const { context, page } = await open(browser, "#ind");
     await page.click("a:has-text('Trimestre')");
