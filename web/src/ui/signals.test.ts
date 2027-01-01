@@ -64,7 +64,7 @@ test("pressão de CapEx: maior valor; alerta a partir de 80%; some se ninguém t
 test("balanço: caixa líquido negativo dispara e lista valores", () => {
   const s = sig(base(two({ netCashB: -5.5 })), "Balanço (caixa líquido)");
   assert.equal(s?.tone, "alert");
-  assert.match(s?.value ?? "", /A -5,5 bi/);
+  assert.match(s?.value ?? "", /A US\$ -5,5 bi/);
   assert.equal(sig(base(two({ netCashB: null })), "Balanço (caixa líquido)")?.tone, "ok");
 });
 
