@@ -34,3 +34,12 @@ def test_sem_proveniencia_nem_cds_nao_inventa_nada(monkeypatch):
             c["cds"] = None
     _, text, html, _ = _build(monkeypatch, mut)
     assert "Qualidade dos dados" not in text and "Qualidade dos dados" not in html
+
+
+def test_marca_de_cotacao_velha_vale_tambem_para_as_referencias(monkeypatch):
+    """A legenda do rodapé fala da tabela inteira, mas Oracle e CoreWeave nunca recebiam o ⚠."""
+    def mut(d):
+        d["meta"]["cdsAsOf"].update({"ORCL": "2026-10-01", "CRWV": "2026-11-10"})
+    _, _, html, _ = _build(monkeypatch, mut)
+    assert "01/10/2026 ⚠" in html
+    assert "10/11/2026</td>" in html
