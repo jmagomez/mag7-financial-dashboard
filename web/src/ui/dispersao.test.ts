@@ -49,3 +49,10 @@ test("dispersão: pontos sem dado ficam fora do SVG mas na tabela; texto escapad
   assert.ok(html.includes("Sem dado para o gráfico") || html.includes("Sem dados válidos"));
   assert.ok(html.includes("<table"));
 });
+
+test("bolhas: a cor é da empresa, mesmo quando outra fica fora do gráfico", () => {
+  const m = buildModel(daily, mk());
+  const html = toHtml(scatterFrame({ ...m, companies: m.companies.map((c) => ({ ...c, revHistory: [1, 1, 1, 1, 2, 2, 2, 2] })), derived: { ...m.derived, AAA: { valuation: { evEbitda: null } }, BBB: { valuation: { evEbitda: 20 } } } } as never));
+  assert.match(html, /bub pt l1/);
+  assert.doesNotMatch(html, /bub pt l0/);
+});

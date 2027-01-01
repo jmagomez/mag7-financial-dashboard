@@ -7,7 +7,7 @@ import type { BarDatum, ChartSpec } from "./chart-frame.ts";
 import { ranked } from "./chart-frame.ts";
 import { slotOf } from "./charts.ts";
 import type { ViewModel } from "./model.ts";
-import { PERIOD_CAPTION, TABLE_NOTE } from "./notes.ts";
+import { periodCaption, TABLE_NOTE } from "./notes.ts";
 
 const periodLabel = (m: ViewModel, p: Period): string => (p === "annual" ? m.annualLabel : m.quarterLabel);
 
@@ -18,9 +18,9 @@ export function periodNav(route: Route, m: ViewModel): VNode {
     h(
       "nav",
       { class: "seg", "aria-label": "Período dos indicadores" },
-      ...PERIODS.map((x) => h("a", { href: indHash(x.id, route.sort, route.dir), "aria-current": x.id === route.period ? "page" : undefined }, `${x.label} · ${periodLabel(m, x.id)}`)),
+      ...PERIODS.map((x) => h("a", { href: indHash(x.id, route.sort, route.dir), "data-foco": `periodo-${x.id}`, "aria-current": x.id === route.period ? "page" : undefined }, `${x.label} · ${periodLabel(m, x.id)}`)),
     ),
-    h("p", { class: "sub" }, PERIOD_CAPTION[route.period]),
+    h("p", { class: "sub" }, periodCaption(route.period, m.annualLabel, m.quarterLabel)),
   );
 }
 
@@ -49,7 +49,7 @@ export function periodCharts(m: ViewModel, period: Period): ChartSpec[] {
   return [
     { id: "i-rev", title: `Receita (${lab})`, unit: "US$ bi", digits: 1, data: rev, summary: leader(rev, "US$ bi", 1, "Maior") },
     { id: "i-margin", title: `Margem líquida (${lab})`, unit: "%", data: mar, summary: leader(mar, "%", 1, "Maior") },
-    { id: "i-growth", title: `Crescimento de receita a/a (${lab})`, unit: "%", data: gro, summary: `${leader(gro, "%", 1, "Maior")} Valores negativos aparecem na tabela.` },
+    { id: "i-growth", title: `Crescimento de receita a/a (${lab})`, unit: "%", data: gro, summary: leader(gro, "%", 1, "Maior") },
   ];
 }
 
@@ -81,7 +81,7 @@ export function comparisonTable(route: Route, m: ViewModel): VNode {
     return h(
       "th",
       { scope: "col", "aria-sort": active ? (dir === 1 ? "ascending" : "descending") : "none" },
-      h("a", { href: indHash(period, c.key, next as 1 | -1), class: "sortl" }, c.label, active ? (dir === 1 ? " ▲" : " ▼") : ""),
+      h("a", { href: indHash(period, c.key, next as 1 | -1), class: "sortl", "data-foco": `ordena-${c.key}` }, c.label, active ? (dir === 1 ? " ▲" : " ▼") : ""),
     );
   });
   const body = rows.map((r) => {

@@ -45,7 +45,7 @@ test("tabela de exportação: cabeçalho e linhas com o mesmo número de colunas
   const [header, row] = csvTable(m);
   assert.ok(header && row);
   assert.equal(header.length, row.length);
-  assert.equal(header.length, 39);
+  assert.equal(header.length, 40);
   assert.ok(header.includes("Rev_FY2025_B") && header.includes("OpInc_Q2-2026_B") && header.includes("CapEx_FY2025_B"));
   assert.equal(row[header.indexOf("TTM_NI_B")], 14); // 2 + 3 + 4,04 + 5 = 14,04 → 14,0
   assert.equal(row[header.indexOf("DivYield_pct")], 0.5);

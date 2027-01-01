@@ -5,7 +5,7 @@ import { logAxis } from "../lib/history.ts";
 import type { DailyFile, FundamentalsFile } from "../lib/merge.ts";
 import { toHtml } from "../lib/vdom.ts";
 import { capexOcfChart } from "./charts.ts";
-import { capexSpec, cdsLogBlock, footerBlock, ratingsTable, trendBlock, trendNotes } from "./credit.ts";
+import { capexSpec, cdsLogBlock, footerBlock, ratingsTable, trendBlock, trendNotes, trendSpec } from "./credit.ts";
 import { lineFrame } from "./line-frame.ts";
 import { buildModel } from "./model.ts";
 
@@ -144,4 +144,13 @@ test("ratings, log, notas e fontes: texto injetado é escapado e só https vira 
   assert.ok(html.indexOf("segundo") < html.indexOf("primeiro")); // mais recente primeiro
   assert.ok(html.includes("ref."));
   assert.ok(html.includes("defasado")); // REF com cotação de julho
+});
+
+test("evolução do CDS: só a referência sai tracejada, e cada empresa mantém a sua cor", () => {
+  const spec = trendSpec({ ...buildModel(daily, fund), snapshots: parseSnapshots(SNAPS) });
+  assert.ok(spec);
+  assert.deepEqual(spec.series.map((s) => [s.label, s.slot, s.tracejada]), [["AAA", 0, false], ["REF", 1, true]]);
+  const html = toHtml(lineFrame(spec));
+  assert.match(html, /l0 solida/);
+  assert.match(html, /l1 tracejada/);
 });

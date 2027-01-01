@@ -15,6 +15,8 @@ export interface Dot {
   growth: number | null;
   multiple: number | null;
   capB: number;
+  /** Cor fixa da empresa: não muda quando outra fica fora do gráfico. */
+  slot: number;
 }
 
 const LOG_TICKS = [5, 10, 20, 30, 50, 100, 150, 200, 300, 500, 1000];
@@ -31,11 +33,12 @@ export function multipleAxis(values: readonly number[]): { ticks: number[]; min:
 }
 
 export function dots(m: ViewModel): Dot[] {
-  return m.companies.map((c) => ({
+  return m.companies.map((c, i) => ({
     label: m.names[c.ticker] ?? c.ticker,
     growth: growthTtm(c.revHistory), // 12 meses, a mesma janela do EBITDA
     multiple: m.derived[c.ticker].valuation.evEbitda,
     capB: c.marketCapB,
+    slot: i % PALETTE_SIZE,
   }));
 }
 
@@ -107,7 +110,7 @@ export function scatterFrame(m: ViewModel): VNode {
   const nomes = rotulosDaDispersao(pts.map((p) => ({ x: x(p.growth), y: y(p.multiple), r: r(p.capB), texto: p.label })), W);
   // Todas as bolhas antes de todos os nomes: nenhum nome fica embaixo de uma bolha vizinha.
   const bubbles = [
-    ...pts.map((p, k) => h("circle", { cx: x(p.growth).toFixed(1), cy: y(p.multiple).toFixed(1), r: r(p.capB).toFixed(1), class: `bub pt l${k % PALETTE_SIZE}` })),
+    ...pts.map((p) => h("circle", { cx: x(p.growth).toFixed(1), cy: y(p.multiple).toFixed(1), r: r(p.capB).toFixed(1), class: `bub pt l${p.slot}` })),
     ...pts.map((p, k) => h("text", { x: nomes[k]?.x.toFixed(1), y: nomes[k]?.y.toFixed(1), class: "endl" }, p.label)),
   ];
 

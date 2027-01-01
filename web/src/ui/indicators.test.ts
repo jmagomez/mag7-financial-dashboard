@@ -6,6 +6,7 @@ import type { DailyFile, FundamentalsFile } from "../lib/merge.ts";
 import { parseRoute } from "../lib/router.ts";
 import { toHtml } from "../lib/vdom.ts";
 import { comparisonTable, kpiBlock, periodCharts, periodNav } from "./indicators.ts";
+import { periodCaption } from "./notes.ts";
 import { buildModel } from "./model.ts";
 
 const row = (t: string, o: Partial<IndRow> = {}): IndRow => ({
@@ -151,4 +152,9 @@ test("gráficos do período: trocam de dado com o período e mantêm resumo", ()
   const [q] = periodCharts(m, "quarter");
   assert.ok(a?.summary.includes("100,0") && q?.summary.includes("25,0"));
   assert.ok(a?.title.includes("FY2025") && q?.title.includes("Q2 2026"));
+});
+
+test("legenda do período segue os rótulos do arquivo", () => {
+  assert.equal(periodCaption("quarter", "FY2025", "Q4 2026"), "Trimestre-calendário Out–Dez 2026, alinhado entre as empresas.");
+  assert.ok(periodCaption("annual", "FY2026", "Q4 2026").includes("FY2026"));
 });

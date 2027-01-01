@@ -39,11 +39,15 @@ export const PD_NOTES: Note[] = [
 
 export const TREND_NOTE: Note = ["Cada ponto é a cotação vigente naquele dia; um ponto que não muda indica ", h("b", {}, "ausência de cotação nova"), ", não estabilidade do crédito (ver data da cotação na tabela de ratings)."];
 
-/** Legendas do período (texto editorial do painel atual; revisar quando o trimestre de referência mudar). */
-export const PERIOD_CAPTION = {
-  annual: "Último ano fiscal rotulado como 2025 por cada empresa.",
-  quarter: "Trimestre-calendário Jul–Set 2026, alinhado entre as empresas.",
-} as const;
+const MESES = ["Jan–Mar", "Abr–Jun", "Jul–Set", "Out–Dez"];
+
+/** Legenda do período, a partir dos rótulos do arquivo: escrita à mão, ficava no trimestre anterior até alguém lembrar. */
+export function periodCaption(period: "annual" | "quarter", annualLabel: string, quarterLabel: string): string {
+  if (period === "annual") return `Último ano fiscal de cada empresa (${annualLabel}).`;
+  const m = /^Q([1-4]) (\d{4})$/.exec(quarterLabel);
+  const quando = m ? `${MESES[Number(m[1]) - 1]} ${m[2]}` : quarterLabel;
+  return `Trimestre-calendário ${quando}, alinhado entre as empresas.`;
+}
 
 export const TABLE_NOTE: Note = ["Valores GAAP salvo indicação."];
 
