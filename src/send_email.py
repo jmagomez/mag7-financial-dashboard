@@ -22,6 +22,7 @@ Secrets: MAG7_SMTP_USER, MAG7_SMTP_APP_PASSWORD, MAG7_EMAIL_DEST, MAG7_EMAIL_BCC
 """
 import json
 import os
+import re
 import smtplib
 import ssl
 import sys
@@ -144,91 +145,100 @@ def new_alerts(m, snap, price_rows, cds_moves):
     return out
 
 
-def build(d, snaps):
-    m, comps, der = d["meta"], d["companies"], d.get("derived", {})
-    gen = m.get("generated", "")
-    refs = m.get("cdsRef", [])
-    asof = m.get("cdsAsOf", {})
-    ref_day = today_br()
-
-    breaches = [(c["ticker"], c["cds"]) for c in comps if c.get("cds") is not None and c["cds"] > CDS_ALERT]
-
-    def age(t):
-        dt = asof.get(t)
-        if not dt:
-            return None
-        return (ref_day - date.fromisoformat(dt)).days
-
-    # variações vs snapshot anterior
+def _variacoes(comps, snaps):
+    """({ticker: variação % do preço}, [(ticker, antes, depois, observação) do CDS], último snapshot com preços)."""
     p0, p1 = last_two(snaps, "prices")
     c0, c1 = last_two(snaps, "cds")
-    price_rows, cds_moves = {}, []
+    precos, cds = {}, []
     if p0 and p1:
         for c in comps:
             t = c["ticker"]
             # preço repetido por falta de fechamento não é variação zero, nem serve de base no dia seguinte
             repeated = t in (*p0.get("carried", ()), *p1.get("carried", ()))
-            price_rows[t] = None if repeated else chg(p0["prices"].get(t), p1["prices"].get(t))
+            precos[t] = None if repeated else chg(p0["prices"].get(t), p1["prices"].get(t))
     if c0 and c1:
         for t in list(c1["cds"]):
             a, b = c0["cds"].get(t), c1["cds"].get(t)
             if a is not None and b is not None and a != b:
-                cds_moves.append((t, a, b, " — fonte nova: não é variação de um dia" if t in c1.get("cdsRebased", ()) else ""))
+                cds.append((t, a, b, " — fonte nova: não é variação de um dia" if t in c1.get("cdsRebased", ()) else ""))
+    return precos, cds, p1
 
-    news = new_alerts(m, p1, price_rows, cds_moves)
 
-    # tabela de indicadores-chave (recalculados como no front-end)
-    rows = []
+def _indicadores(comps, der, precos):
+    """Uma linha por empresa, com os múltiplos recalculados como no front-end."""
+    out = []
     for c in comps:
         t, mc = c["ticker"], c["marketCapB"]
         ttm = sum(c["niHistory"][-4:])
-        pe = mc / ttm if ttm > 0 else None
         oo = der.get("oneOffTTM", {}).get(t)
-        pe_core = mc / (ttm - oo) if oo is not None and (ttm - oo) > 0 else None
         fcf = der.get("fcfTTM", {}).get(t)
-        fy = fcf / mc * 100 if fcf is not None else None
         b = der.get("balanceQ2_2026", {}).get(t)
-        net = (b["cash"] - b["debt"]) if b else None
-        rows.append((t, c["name"], c["price"], mc, pe, pe_core, fy, net, c.get("cds"), age(t),
-                     pd5(c.get("cds")), price_rows.get(t)))
+        out.append({
+            "ticker": t, "nome": c["name"], "preco": c["price"], "cap": mc, "cds": c.get("cds"), "var": precos.get(t),
+            "pe": mc / ttm if ttm > 0 else None,
+            "pe_core": mc / (ttm - oo) if oo is not None and (ttm - oo) > 0 else None,
+            "fcf_yield": fcf / mc * 100 if fcf is not None else None,
+            "caixa_liq": (b["cash"] - b["debt"]) if b else None,
+        })
+    return out
 
-    def td(x, left=False, color=None):
-        st = "padding:7px 8px;border-bottom:1px solid #eee;" + ("text-align:left;" if left else "text-align:right;")
-        if color:
-            st += f"color:{color};"
-        return f'<td style="{st}">{x}</td>'
 
-    def th(x, left=False):
-        return (f'<th style="padding:7px 8px;border-bottom:2px solid #e2e8f0;background:#f1f4f9;'
-                f'text-align:{"left" if left else "right"}">{x}</th>')
+def _td(x, left=False, color=None):
+    st = "padding:7px 8px;border-bottom:1px solid #eee;" + ("text-align:left;" if left else "text-align:right;")
+    if color:
+        st += f"color:{color};"
+    return f'<td style="{st}">{x}</td>'
 
-    tbl = ('<table style="border-collapse:collapse;width:100%;font-size:12.5px"><thead><tr>'
-           + th("Empresa", True) + th("Preço") + th("Δ vs snap.") + th("Mkt cap (US$ bi)") + th("P/E TTM")
-           + th("P/E core") + th("FCF yield") + th("Caixa líq. (bi)") + '</tr></thead><tbody>')
+
+def _th(x, left=False):
+    return (f'<th style="padding:7px 8px;border-bottom:2px solid #e2e8f0;background:#f1f4f9;'
+            f'text-align:{"left" if left else "right"}">{x}</th>')
+
+
+def _tabela(cabecalho, linhas):
+    return ('<table style="border-collapse:collapse;width:100%;font-size:12.5px"><thead><tr>' + cabecalho
+            + "</tr></thead><tbody>" + "".join(linhas) + "</tbody></table>")
+
+
+def _tabela_indicadores(rows):
+    linhas = []
     for r in rows:
-        dlt = r[11]
-        col = None if dlt is None else ("#0a7d3b" if dlt >= 0 else "#b3261e")
-        tbl += ("<tr>" + td(f"{esc(r[1])} <span style='color:#888'>{r[0]}</span>", True) + td(fmt(r[2], 2))
-                + td("n/d" if dlt is None else fmt(dlt, 1, "%"), color=col) + td(fmt(r[3]))
-                + td(fmt(r[4], 1, "x")) + td(fmt(r[5], 1, "x")) + td(fmt(r[6], 1, "%")) + td(fmt(r[7], 0)) + "</tr>")
-    tbl += "</tbody></table>"
+        v = r["var"]
+        cor = None if v is None else ("#0a7d3b" if v >= 0 else "#b3261e")
+        linhas.append("<tr>" + _td(f"{esc(r['nome'])} <span style='color:#888'>{r['ticker']}</span>", True) + _td(fmt(r["preco"], 2))
+                      + _td("n/d" if v is None else fmt(v, 1, "%"), color=cor) + _td(fmt(r["cap"]))
+                      + _td(fmt(r["pe"], 1, "x")) + _td(fmt(r["pe_core"], 1, "x")) + _td(fmt(r["fcf_yield"], 1, "%"))
+                      + _td(fmt(r["caixa_liq"], 0)) + "</tr>")
+    return _tabela(_th("Empresa", True) + _th("Preço") + _th("Δ vs snap.") + _th("Mkt cap (US$ bi)") + _th("P/E TTM")
+                   + _th("P/E core") + _th("FCF yield") + _th("Caixa líq. (bi)"), linhas)
 
-    ctbl = ('<table style="border-collapse:collapse;width:100%;font-size:12.5px"><thead><tr>'
-            + th("Emissor", True) + th("CDS 5a (bps)") + th("Cotação de") + th("PD 5a impl.") + '</tr></thead><tbody>')
+
+def _data_do_cds(iso, ref_day):
+    """Célula com a data da cotação; ⚠ quando passa de CDS_STALE_DAYS (a legenda do rodapé vale para a tabela inteira)."""
+    if not iso:
+        return _td("—")
+    velha = (ref_day - date.fromisoformat(iso)).days > CDS_STALE_DAYS
+    return _td(dbr(iso) + (" ⚠" if velha else ""), color="#a15c00" if velha else None)
+
+
+def _tabela_cds(rows, refs, asof, ref_day):
+    linhas = []
     for r in rows:
-        a = r[9]
-        stale = a is not None and a > 30
-        ctbl += ("<tr>" + td(f"{esc(r[1])} <span style='color:#888'>{r[0]}</span>", True)
-                 + td(fmt(r[8]) if r[8] is not None else "n/d", color="#b3261e" if (r[8] or 0) > CDS_ALERT else None)
-                 + td("—" if a is None else (dbr(asof[r[0]]) + (" ⚠" if stale else "")), color="#a15c00" if stale else None)
-                 + td("n/d" if r[10] is None else "~" + fmt(r[10], 1, "%")) + "</tr>")
+        pd = pd5(r["cds"])
+        linhas.append("<tr>" + _td(f"{esc(r['nome'])} <span style='color:#888'>{r['ticker']}</span>", True)
+                      + _td(fmt(r["cds"]) if r["cds"] is not None else "n/d", color="#b3261e" if (r["cds"] or 0) > CDS_ALERT else None)
+                      + _data_do_cds(asof.get(r["ticker"]), ref_day)
+                      + _td("n/d" if pd is None else "~" + fmt(pd, 1, "%")) + "</tr>")
     for rf in refs:
-        a = age(rf["ticker"])
-        ctbl += ("<tr>" + td(f"{esc(rf['name'])} <span style='color:#888'>{rf['ticker']} (ref.)</span>", True)
-                 + td(fmt(rf.get("cds"))) + td("—" if a is None else dbr(asof[rf["ticker"]])) + td("~" + fmt(pd5(rf.get("cds")), 1, "%")) + "</tr>")
-    ctbl += "</tbody></table>"
+        pd = pd5(rf.get("cds"))
+        linhas.append("<tr>" + _td(f"{esc(rf['name'])} <span style='color:#888'>{rf['ticker']} (ref.)</span>", True)
+                      + _td(fmt(rf.get("cds"))) + _data_do_cds(asof.get(rf["ticker"]), ref_day)
+                      + _td("n/d" if pd is None else "~" + fmt(pd, 1, "%")) + "</tr>")
+    return _tabela(_th("Emissor", True) + _th("CDS 5a (bps)") + _th("Cotação de") + _th("PD 5a impl."), linhas)
 
-    # qualidade dos dados (mesma medida do rodapé do painel): nível dos preços e idade dos CDS das Mag 7 na data do envio
+
+def _qualidade(m, comps, ref_day):
+    """Mesma medida do rodapé do painel: nível dos preços e idade dos CDS das Mag 7 na data do envio."""
     tier_pt = {"primary": "primário (emissor, bolsa ou SEC)", "secondary": "secundário (agregador ou imprensa)", "derived": "derivado (calculado)"}
     ptier = ((m.get("provenance") or {}).get("prices") or {}).get("tier")
     cq = cds_quality(m, comps, ref_day.isoformat())
@@ -238,76 +248,55 @@ def build(d, snaps):
     if cq:
         parts.append(f"CDS: {cq['cdsCount']} cotações, idade média {fmt(cq['cdsAvgAgeDays'], 1)} d (máx. {cq['cdsMaxAgeDays']} d), "
                      f"{cq['cdsStale']} com mais de {CDS_STALE_DAYS} d")
-    qual_txt = "Qualidade dos dados: " + "; ".join(parts) + "." if parts else ""
-    qual_html = f"<p style='font-size:11.5px;color:#666;margin:10px 0 0'><b>Qualidade dos dados:</b> {esc('; '.join(parts))}.</p>" if parts else ""
+    return "; ".join(parts)
 
-    alert_html = ""
+
+def _alertas_html(news, breaches, asof):
+    html = ""
     if breaches:
         items = ", ".join(f"{t} {v:g} bps" + (f" (cotação de {dbr(asof[t])})" if asof.get(t) else "") for t, v in breaches)
-        alert_html = ('<div style="background:#fdecea;border:1px solid #f5c2c0;border-radius:10px;padding:12px 16px;'
-                      f'margin:0 0 16px;color:#a11;font-size:14px"><b>⚠️ ALERTA:</b> CDS acima de {CDS_ALERT} bps — {items}.</div>')
-
+        html = ('<div style="background:#fdecea;border:1px solid #f5c2c0;border-radius:10px;padding:12px 16px;'
+                f'margin:0 0 16px;color:#a11;font-size:14px"><b>⚠️ ALERTA:</b> CDS acima de {CDS_ALERT} bps — {items}.</div>')
     if news:
-        alert_html = ('<div style="background:#a11;border-radius:10px;padding:12px 16px;margin:0 0 10px;color:#fff;font-size:14px">'
-                      f'<b>🔴 NOVO ALERTA:</b> {esc("; ".join(news))}.</div>') + alert_html
+        html = ('<div style="background:#a11;border-radius:10px;padding:12px 16px;margin:0 0 10px;color:#fff;font-size:14px">'
+                f'<b>🔴 NOVO ALERTA:</b> {esc("; ".join(news))}.</div>') + html
+    return html
 
-    brief = m.get("dailyBrief") or {}
-    brief_html = ""
-    if brief:
-        lis = "".join(f"<li style='margin:0 0 6px'>{esc(b)}</li>" for b in brief.get("bullets", []))
-        src = " · ".join(f"<a href='{esc(s['url'])}' style='color:#4a5bd6'>{esc(s['label'])}</a>" for s in brief.get("sources", []))
-        brief_html = (f"<h3 style='margin:18px 0 6px'>Briefing de {esc(dbr(brief.get('date')))}</h3>"
-                      f"<p style='margin:0 0 8px;font-weight:600'>{esc(brief.get('headline',''))}</p>"
-                      f"<ul style='margin:0 0 6px;padding-left:20px;font-size:13px'>{lis}</ul>"
-                      f"<p style='font-size:11.5px;color:#777;margin:0'>Fontes: {src}</p>")
 
-    moves_html = ""
-    if cds_moves:
-        moves_html = ("<h3 style='margin:18px 0 6px'>O que mudou no crédito</h3><ul style='margin:0;padding-left:20px;font-size:13px'>"
-                      + "".join(f"<li>{t}: {a:g} → {b:g} bps ({b-a:+g}){obs}</li>" for t, a, b, obs in cds_moves) + "</ul>")
+def _briefing_html(brief):
+    if not brief:
+        return ""
+    lis = "".join(f"<li style='margin:0 0 6px'>{esc(b)}</li>" for b in brief.get("bullets", []))
+    src = " · ".join(f"<a href='{esc(s['url'])}' style='color:#4a5bd6'>{esc(s['label'])}</a>" for s in brief.get("sources", []))
+    return (f"<h3 style='margin:18px 0 6px'>Briefing de {esc(dbr(brief.get('date')))}</h3>"
+            f"<p style='margin:0 0 8px;font-weight:600'>{esc(brief.get('headline',''))}</p>"
+            f"<ul style='margin:0 0 6px;padding-left:20px;font-size:13px'>{lis}</ul>"
+            f"<p style='font-size:11.5px;color:#777;margin:0'>Fontes: {src}</p>")
 
-    upcoming = sorted([e for e in m.get("catalysts", []) if e["date"] >= ref_day.isoformat() and not e.get("done")],
-                      key=lambda e: e["date"])[:5]
-    cat_html = ""
-    if upcoming:
-        cat_html = ("<h3 style='margin:18px 0 6px'>Próximos catalisadores</h3><ul style='margin:0;padding-left:20px;font-size:13px'>"
-                    + "".join(f"<li>{e['date'][8:]}/{e['date'][5:7]} — {e['ticker']}: {esc(e['event'])}"
-                              + ("" if e.get("confirmed") else " <i style='color:#a15c00'>(data não confirmada)</i>") + "</li>"
-                              for e in upcoming) + "</ul>")
 
-    high = [a for a in m.get("audit", []) if a.get("sev") == "alta"]
-    aud_html = ""
-    if high:
-        aud_html = ("<h3 style='margin:18px 0 6px'>Ressalvas de dados (auditoria)</h3><ul style='margin:0;padding-left:20px;font-size:12.5px;color:#444'>"
-                    + "".join(f"<li><b>{esc(a['area'])}:</b> {esc(a['finding'])}</li>" for a in high) + "</ul>")
+def _siglas(brief):
+    """Siglas do glossário usadas no briefing (glossary.json é a fonte única, a mesma do dashboard): {sigla: texto}."""
+    if not brief:
+        return {}
+    blob = brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))
+    return {k: v for k, v in glossary().items() if re.search(r"(?<![A-Za-z0-9])" + re.escape(k) + r"(?![A-Za-z0-9])", blob)}
 
-    # siglas usadas no briefing (glossary.json é a fonte única, a mesma do dashboard)
-    gl_html, gl_txt = "", ""
-    if brief:
-        import re
-        blob = brief.get("headline", "") + " " + " ".join(brief.get("bullets", []))
-        gl = glossary()
-        used = [k for k in gl if re.search(r"(?<![A-Za-z0-9])" + re.escape(k) + r"(?![A-Za-z0-9])", blob)]
-        if used:
-            gl_html = ("<p style='font-size:11.5px;color:#666;margin:10px 0 0'><b>Siglas neste briefing:</b> "
-                       + " · ".join(f"<b>{esc(k)}</b> — {esc(gl[k])}" for k in used) + "</p>")
-            gl_txt = "\nSiglas neste briefing:\n" + "\n".join(f"- {k}: {gl[k]}" for k in used)
 
-    html = (
-        '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;max-width:760px">'
-        '<h2 style="margin:0 0 4px">Magnificent 7 — Briefing diário</h2>'
-        f'<p style="color:#555;margin:0 0 14px">Dados de {esc(dbr(gen))} · preços de {esc(dbr(m.get("marketSnapshot")))}</p>'
-        + alert_html
-        + f'<p style="margin:0 0 6px"><a href="{URL}" style="background:#6c7cff;color:#fff;padding:10px 18px;border-radius:10px;'
-          'text-decoration:none;font-weight:600;display:inline-block">Abrir dashboard</a></p>'
-        + brief_html + gl_html + moves_html
-        + '<h3 style="margin:18px 0 6px">Indicadores-chave</h3>' + tbl
-        + '<h3 style="margin:18px 0 6px">CDS 5 anos</h3>' + ctbl + qual_html
-        + cat_html + aud_html
-        + '<p style="font-size:11.5px;color:#999;margin-top:18px">CDS são cotações pontuais de imprensa (dado proprietário); ⚠ = cotação com mais de 30 dias. '
-          'P/E, FCF yield e caixa líquido recalculados do data.json. Conteúdo informativo, sem recomendação de investimento. '
-          f'<a href="{REPO}" style="color:#999">Repositório</a></p></div>')
+def _lista(titulo, itens, estilo="font-size:13px"):
+    if not itens:
+        return ""
+    return (f"<h3 style='margin:18px 0 6px'>{titulo}</h3><ul style='margin:0;padding-left:20px;{estilo}'>"
+            + "".join(f"<li>{i}</li>" for i in itens) + "</ul>")
 
+
+def _catalisadores(m, ref_day):
+    prox = sorted([e for e in m.get("catalysts", []) if e["date"] >= ref_day.isoformat() and not e.get("done")],
+                  key=lambda e: e["date"])[:5]
+    return [f"{e['date'][8:]}/{e['date'][5:7]} — {e['ticker']}: {esc(e['event'])}"
+            + ("" if e.get("confirmed") else " <i style='color:#a15c00'>(data não confirmada)</i>") for e in prox]
+
+
+def _texto(gen, news, breaches, brief, cds_moves, qualidade, siglas):
     lines = [f"Magnificent 7 - Briefing diário ({dbr(gen)})", URL]
     if news:
         lines.append("NOVO ALERTA: " + "; ".join(news))
@@ -317,14 +306,52 @@ def build(d, snaps):
         lines += ["", brief.get("headline", "")] + ["- " + b for b in brief.get("bullets", [])]
     for t, a, b, obs in cds_moves:
         lines.append(f"CDS {t}: {a:g} -> {b:g} bps{obs}")
-    if qual_txt:
-        lines += ["", qual_txt]
-    text = "\n".join(lines) + "\n" + gl_txt + ("\n" if gl_txt else "")
+    if qualidade:
+        lines += ["", f"Qualidade dos dados: {qualidade}."]
+    if siglas:
+        lines += ["", "Siglas neste briefing:"] + [f"- {k}: {v}" for k, v in siglas.items()]
+    return "\n".join(lines) + "\n"
+
+
+def build(d, snaps):
+    """(assunto, texto, html, há alerta?)."""
+    m, comps, der = d["meta"], d["companies"], d.get("derived", {})
+    gen, asof, ref_day = m.get("generated", ""), m.get("cdsAsOf", {}), today_br()
+    brief = m.get("dailyBrief") or {}
+
+    breaches = [(c["ticker"], c["cds"]) for c in comps if c.get("cds") is not None and c["cds"] > CDS_ALERT]
+    precos, cds_moves, ultimo = _variacoes(comps, snaps)
+    news = new_alerts(m, ultimo, precos, cds_moves)
+    rows = _indicadores(comps, der, precos)
+    qualidade = _qualidade(m, comps, ref_day)
+    siglas = _siglas(brief)
+
+    auditoria = [f"<b>{esc(a['area'])}:</b> {esc(a['finding'])}" for a in m.get("audit", []) if a.get("sev") == "alta"]
+    html = (
+        '<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;max-width:760px">'
+        '<h2 style="margin:0 0 4px">Magnificent 7 — Briefing diário</h2>'
+        f'<p style="color:#555;margin:0 0 14px">Dados de {esc(dbr(gen))} · preços de {esc(dbr(m.get("marketSnapshot")))}</p>'
+        + _alertas_html(news, breaches, asof)
+        + f'<p style="margin:0 0 6px"><a href="{URL}" style="background:#6c7cff;color:#fff;padding:10px 18px;border-radius:10px;'
+          'text-decoration:none;font-weight:600;display:inline-block">Abrir dashboard</a></p>'
+        + _briefing_html(brief)
+        + ("<p style='font-size:11.5px;color:#666;margin:10px 0 0'><b>Siglas neste briefing:</b> "
+           + " · ".join(f"<b>{esc(k)}</b> — {esc(v)}" for k, v in siglas.items()) + "</p>" if siglas else "")
+        + _lista("O que mudou no crédito", [f"{t}: {a:g} → {b:g} bps ({b-a:+g}){obs}" for t, a, b, obs in cds_moves])
+        + '<h3 style="margin:18px 0 6px">Indicadores-chave</h3>' + _tabela_indicadores(rows)
+        + '<h3 style="margin:18px 0 6px">CDS 5 anos</h3>' + _tabela_cds(rows, m.get("cdsRef", []), asof, ref_day)
+        + (f"<p style='font-size:11.5px;color:#666;margin:10px 0 0'><b>Qualidade dos dados:</b> {esc(qualidade)}.</p>" if qualidade else "")
+        + _lista("Próximos catalisadores", _catalisadores(m, ref_day))
+        + _lista("Ressalvas de dados (auditoria)", auditoria, "font-size:12.5px;color:#444")
+        + '<p style="font-size:11.5px;color:#999;margin-top:18px">CDS são cotações pontuais de imprensa (dado proprietário); '
+          f'⚠ = cotação com mais de {CDS_STALE_DAYS} dias. '
+          'P/E, FCF yield e caixa líquido recalculados do data.json. Conteúdo informativo, sem recomendação de investimento. '
+          f'<a href="{REPO}" style="color:#999">Repositório</a></p></div>')
 
     prefix = f"🔴 NOVO ALERTA: {cut('; '.join(news), 60)} — " if news else "⚠️ ALERTA — " if breaches else ""
-    head = brief.get("headline") if brief else ""
+    head = brief.get("headline")
     subject = f"{prefix}Mag 7 · {dbr(gen)}" + (f" — {cut(head)}" if head else "")
-    return subject, text, html, bool(breaches or news)
+    return subject, _texto(gen, news, breaches, brief, cds_moves, qualidade, siglas), html, bool(breaches or news)
 
 
 RETRY_WAIT_S = 60
