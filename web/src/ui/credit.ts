@@ -5,7 +5,8 @@ import { pd5 } from "../lib/finance.ts";
 import { fmtDate, fmtDateFull, fmtNum, fmtUnit } from "../lib/format.ts";
 import { ageChip, CDS_STALE_AFTER_DAYS } from "../lib/freshness.ts";
 import { h, type VNode } from "../lib/vdom.ts";
-import type { LineSpec } from "./line-frame.ts";
+import { slotOf } from "./charts.ts";
+import { PALETTE_SIZE, type LineSpec } from "./line-frame.ts";
 import type { ViewModel } from "./model.ts";
 import { glossaryBlock } from "./glossary.ts";
 import { sharesBlock } from "./acoes.ts";
@@ -41,9 +42,13 @@ export function capexSpec(m: ViewModel): LineSpec {
 export function trendSpec(m: ViewModel): LineSpec | null {
   const snaps = (m.snapshots ?? []).filter((s) => Object.keys(s.cds).length > 0);
   if (snaps.length < 2) return null;
-  const tickers = m.cds.map((r) => r.ticker);
-  // Só séries com algum valor: assim as cores e os tracejados seguem a ordem e não se repetem (paleta de 7).
-  const series = tickers.map((t) => ({ label: t, values: snaps.map((s) => s.cds[t] ?? null) })).filter((s) => s.values.some((v) => v !== null));
+  // Cada empresa com a cor que tem no resto do painel; as referências ficam com as cores livres e são as únicas tracejadas.
+  const linhas = m.cds
+    .map((r) => ({ ref: r.ref, label: r.ticker, values: snaps.map((s) => s.cds[r.ticker] ?? null), cor: slotOf(m, r.ticker) }))
+    .filter((s) => s.values.some((v) => v !== null));
+  const usadas = new Set(linhas.map((s) => s.cor));
+  const livres = Array.from({ length: PALETTE_SIZE }, (_, i) => i).filter((i) => !usadas.has(i));
+  const series = linhas.map((s, k) => ({ label: s.label, values: s.values, slot: s.cor ?? livres.shift() ?? k, tracejada: s.ref }));
   const first = snaps[0]?.date ?? "";
   const last = snaps[snaps.length - 1]?.date ?? "";
   return {

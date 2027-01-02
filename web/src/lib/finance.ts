@@ -37,7 +37,7 @@ export function pd5(bps: number | null | undefined, recovery = CDS_R): number | 
 /**
  * DCF reverso: CAGR de FCF (em %, 1 casa) nos próximos N anos que iguala o valor presente
  * (FCF projetado + valor terminal de Gordon) ao EV atual.
- * Retorna null ("n/s") se FCF ≤ 0, EV ≤ 0, WACC ≤ g terminal, ou se o EV exigiria > 30% a.a.
+ * Retorna null ("n/s") se FCF ≤ 0, EV ≤ 0, WACC ≤ g terminal, ou se o EV exigiria mais de 30% a.a., para cima ou para baixo.
  */
 export function impliedGrowth(ev: number, fcf: number | undefined, a: DcfAssumptions = {}): number | null {
   const w = (a.waccPct ?? 9) / 100;
@@ -51,7 +51,7 @@ export function impliedGrowth(ev: number, fcf: number | undefined, a: DcfAssumpt
     const tv = (fcfN * (1 + gt)) / (w - gt);
     return acc + tv / Math.pow(1 + w, n);
   };
-  if (pv(0.3) < ev) return null;
+  if (pv(0.3) < ev || pv(-0.3) > ev) return null; // fora da busca: o limite de −30% sairia como se fosse a resposta
   let lo = -0.3;
   let hi = 0.9;
   for (let i = 0; i < 80; i++) {
@@ -83,7 +83,8 @@ export function deriveCompany(c: CompanyInput, d: Derived): DerivedResult {
   const fcf = d.fcfTTM[c.ticker];
 
   const pe = ttmNi !== null && ttmNi > 0 ? round1(c.marketCapB / ttmNi) : null; // lucro TTM ≤ 0: P/E sem significado
-  const peCore = oneOff !== undefined && ttmNi !== null ? round1(c.marketCapB / (ttmNi - oneOff)) : null;
+  const coreNi = oneOff !== undefined && ttmNi !== null ? ttmNi - oneOff : null;
+  const peCore = coreNi !== null && coreNi > 0 ? round1(c.marketCapB / coreNi) : null; // mesma regra do P/E: lucro ≤ 0 não tem múltiplo
 
   let net: number | null = null;
   let ev: number | null = null;

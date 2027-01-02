@@ -79,7 +79,7 @@ export function valuationTable(route: Route, m: ViewModel): VNode {
     return h(
       "th",
       { scope: "col", "aria-sort": active ? (valDir === 1 ? "ascending" : "descending") : "none" },
-      h("a", { href: valHash(c.key, next as 1 | -1), class: "sortl" }, c.label, active ? (valDir === 1 ? " ▲" : " ▼") : ""),
+      h("a", { href: valHash(c.key, next as 1 | -1), class: "sortl", "data-foco": `ordena-${c.key}` }, c.label, active ? (valDir === 1 ? " ▲" : " ▼") : ""),
     );
   });
   return h(

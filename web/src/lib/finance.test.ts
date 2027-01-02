@@ -56,6 +56,18 @@ describe("impliedGrowth (DCF reverso)", () => {
     assert.equal(impliedGrowth(1000, 10, { waccPct: 3, terminalGrowthPct: 3 }), null);
   });
   it("exigência > 30% a.a. -> null (n/s)", () => assert.equal(impliedGrowth(1e6, 1, A), null));
+  it("queda além de 30% a.a. também -> null, e não −30% como se fosse a solução", () => assert.equal(impliedGrowth(10, 100, A), null));
+});
+
+describe("P/E core", () => {
+  const dv = { balanceQ2_2026: {}, fcfTTM: {}, fwdPE: {}, ebitdaImplB: {}, fwdEPS: {} };
+  const c = { ticker: "AAPL", marketCapB: 100, fcfAnnual: [1], valuation: {}, niHistory: [1, 1, 1, 1], revHistory: [1, 1, 1, 1], capex: [1] } as unknown as CompanyInput;
+  const core = (oneOff: number): unknown => deriveAll([c], { ...dv, oneOffTTM: { AAPL: oneOff } } as unknown as Derived).AAPL.valuation.peCore;
+  it("lucro recorrente positivo: capitalização ÷ lucro sem o não recorrente", () => assert.equal(core(2), 50));
+  it("lucro recorrente zero ou negativo -> null, nunca infinito nem múltiplo negativo", () => {
+    assert.equal(core(4), null);
+    assert.equal(core(5), null);
+  });
 });
 
 describe("paridade com o dashboard em produção (index.html é o oráculo)", () => {

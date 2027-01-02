@@ -109,7 +109,7 @@ export function signals(a: AuditInput): Signal[] {
   out.push({
     tone: neg.length ? "alert" : "ok",
     label: "Balanço (caixa líquido)",
-    value: neg.length ? list(neg.map((c) => `${c.ticker} ${fmtNum(c.netCashB, 1)} bi`)) : "Todas com caixa líquido positivo",
+    value: neg.length ? list(neg.map((c) => `${c.ticker} US$ ${fmtNum(c.netCashB, 1)} bi`)) : "Todas com caixa líquido positivo",
     detail: neg.length ? "Dívida financiada > caixa + títulos (último balanço)." : "Caixa + títulos > dívida financiada.",
   });
 

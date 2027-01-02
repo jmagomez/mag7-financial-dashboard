@@ -136,6 +136,7 @@ svg .endl { fill: var(--fg); font-size: 12px; font-weight: 600; }
 svg .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 svg .l0 { stroke: var(--s0); } svg .l1 { stroke: var(--s1); } svg .l2 { stroke: var(--s2); } svg .l3 { stroke: var(--s3); }
 svg .l4 { stroke: var(--s4); stroke-dasharray: 6 3; } svg .l5 { stroke: var(--s5); stroke-dasharray: 2 3; } svg .l6 { stroke: var(--s6); stroke-dasharray: 8 3 2 3; }
+svg .ln.solida { stroke-dasharray: none; } svg .ln.tracejada { stroke-dasharray: 6 3; }
 svg .pt { stroke: none; }
 svg .pt.l0 { fill: var(--s0); } svg .pt.l1 { fill: var(--s1); } svg .pt.l2 { fill: var(--s2); } svg .pt.l3 { fill: var(--s3); }
 svg .pt.l4 { fill: var(--s4); } svg .pt.l5 { fill: var(--s5); } svg .pt.l6 { fill: var(--s6); }

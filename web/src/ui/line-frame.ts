@@ -10,6 +10,10 @@ import { LARGURA_CHEIA, passoDosRotulos, tela } from "./tela.ts";
 export interface Series {
   label: string;
   values: (number | null)[];
+  /** Cor da paleta (0–6); sem ela, a ordem da série. */
+  slot?: number;
+  /** Força o traço; sem ele, o da cor (séries 5–7 tracejadas). */
+  tracejada?: boolean;
 }
 export interface LineSpec {
   id: string;
@@ -64,7 +68,8 @@ export function lineFrame(spec: LineSpec): VNode {
   const labelY = spreadLabels(ends.map((e) => (e ? y(e.v) + 4 : 0)), 14, MT + 6, H - MB);
 
   const lines = series.map((s, k) => {
-    const cls = `l${k % PALETTE_SIZE}`;
+    const traco = s.tracejada === undefined ? "" : s.tracejada ? " tracejada" : " solida";
+    const cls = `l${(s.slot ?? k) % PALETTE_SIZE}${traco}`;
     const segs: string[] = [];
     let cur: string[] = [];
     s.values.forEach((v, i) => {
