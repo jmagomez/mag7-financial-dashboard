@@ -45,6 +45,7 @@ Não incorporar novo trimestre na rotina diária (é a tarefa mensal/manual, aba
 ## Rotina de reserva (GitHub)
 Esta rotina roda no Claude porque pesquisa CDS, ratings e notícias e escreve o briefing; o GitHub sozinho só executa script. O `rotina-reserva.yml` cobre a falta dela: em dia útil, a partir das 9h40 de Brasília, se `email_log.lastSent` não é hoje, `src/reserva.py` publica os fechamentos, com o título "Edição automática, sem pesquisa", e envia o e-mail.
 - **Não toca** em CDS, `cdsNote`, `cdsLog`, `audit` nem `catalysts`: nada que não foi verificado muda de data.
+- **Diz quem coleta**: o `User-Agent` leva o nome e o endereço do repositório; o Yahoo responde 200 a ele (medido em 02/01/2027).
 - **Para com erro** (e o GitHub avisa) se faltar uma das 7 ações, se o fechamento anterior do Yahoo diferir mais de 0,5% do publicado (desdobramento) ou se a variação passar de 25%. Nesses casos é preciso gente.
 - **Rotina atrasada, com a edição automática já no ar**: faça o procedimento inteiro normalmente, com todos os commits em `[skip-email]` (o e-mail do dia já saiu). A edição com pesquisa substitui a automática no painel.
 - **Testar**: *Actions → Rotina de reserva → Run workflow* com "Ensaio" marcado compara o Yahoo com os últimos 10 snapshots, sem gravar nem enviar.

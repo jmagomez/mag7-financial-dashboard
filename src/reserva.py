@@ -25,7 +25,7 @@ import common as C
 import daily
 
 YAHOO = "https://query{n}.finance.yahoo.com/v8/finance/chart/{t}?range=1mo&interval=1d"
-AGENTE = {"User-Agent": "Mozilla/5.0 (mag7-financial-dashboard rotina-reserva)"}
+AGENTE = {"User-Agent": "mag7-financial-dashboard/1.0 (+https://github.com/jmagomez/mag7-financial-dashboard)"}
 NOVA_YORK, BRASILIA = ZoneInfo("America/New_York"), ZoneInfo("America/Sao_Paulo")
 TENTATIVAS, ESPERA_S = 3, 60
 TOL_ANTERIOR_PCT = 0.5   # fechamento anterior: Yahoo x publicado; acima disso é desdobramento, ticker trocado ou erro

@@ -109,3 +109,9 @@ def test_so_age_quando_o_email_do_dia_nao_saiu(monkeypatch, tmp_path, log, publi
     else:
         R.main()
         assert (tmp_path / "o").read_text() == "publicar=false\n"
+
+
+def test_a_coleta_diz_quem_e():
+    """O Yahoo responde 200 ao nome do projeto (medido em 02/01/2027): não há por que imitar navegador."""
+    assert R.AGENTE["User-Agent"].startswith("mag7-financial-dashboard/")
+    assert "+https://github.com/jmagomez/" in R.AGENTE["User-Agent"]
